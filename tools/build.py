@@ -1,0 +1,161 @@
+"""art/cut + art/gen -> public/img/*.webp + src/atlas.json. Coordinates are the pixels of the original screenshots."""
+import json, numpy as np, cv2, os
+from PIL import Image, ImageDraw
+from scipy import ndimage as ndi
+idx=json.load(open('art/cut/index.json')); atlas={}
+os.makedirs('public/img',exist_ok=True)
+def get(name):
+    n,k=name.split('_')
+    for f,x,y,w,h in idx[n]:
+        if f.endswith(f'/{name}.png'): return Image.open(f).convert('RGBA'),x,y
+def save(key,im,x,y,s=.6,q=90):
+    bb=im.getchannel('A').getbbox(); im=im.crop(bb); x+=bb[0]; y+=bb[1]
+    w,h=im.size; r=im.resize((max(1,round(w*s)),max(1,round(h*s))),Image.LANCZOS)
+    r.save(f'public/img/{key}.webp',quality=q,method=4); atlas[key]=[x,y,w,h]
+def mask(im,x,y,poly=None,ell=None,erase=None):
+    m=Image.new('L',(im.width*3,im.height*3),0); d=ImageDraw.Draw(m); S=lambda p:[((a-x)*3,(b-y)*3) for a,b in p]
+    if poly: d.polygon(S(poly),fill=255)
+    if ell: cx,cy,rx,ry=ell; d.ellipse(S([(cx-rx,cy-ry),(cx+rx,cy+ry)]),fill=255)
+    if erase: d.polygon(S(erase),fill=0)
+    m=np.array(m.resize(im.size,Image.LANCZOS)).astype(float)/255
+    a=np.array(im); a[:,:,3]=(a[:,:,3]*m).astype(np.uint8); return Image.fromarray(a)
+def rect(x0,y0,x1,y1): return [(x0,y0),(x1,y0),(x1,y1),(x0,y1)]
+def part(key,name,s=.6,**k):
+    im,x,y=get(name); save(key,mask(im,x,y,**k) if k else im,x,y,s)
+def nopurple(key,name,s=.6,**k):
+    im,x,y=get(name); im=mask(im,x,y,**k); a=np.array(im); r,g,b=[a[:,:,i].astype(int) for i in range(3)]
+    p=ndi.binary_dilation((b>r+25)&(b>150)&(g<120),iterations=2); keep=~p; l,n=ndi.label((a[:,:,3]>60)&keep)
+    sz=ndi.sum(np.ones_like(l),l,range(1,n+1)); big=l==1+int(np.argmax(sz)); big=ndi.binary_dilation(big)&keep
+    if key!='a_glove': st=np.hypot(*np.mgrid[-9:10,-9:10])<=9; big&=ndi.binary_dilation(ndi.binary_opening(a[:,:,3]*big>90,st),iterations=2)
+    a[:,:,3]=np.where(big,a[:,:,3],0); save(key,Image.fromarray(a),x,y,s)
+# --- Alvaro
+nopurple('a_head','8569_0',poly=rect(455,600,705,879))
+nopurple('a_grin','8569_1',ell=(1030,727,150,136))
+nopurple('a_punch','8569_2',ell=(1629,719,133,129))
+nopurple('a_worry','8573_3',poly=[(1632,560),(1880,560),(1880,740),(1808,822),(1790,827),(1632,827)])
+nopurple('a_angry','8573_1',poly=rect(690,515,938,781))
+nopurple('a_mad','8573_2',poly=rect(1100,560,1345,827))
+part('a_boot','8569_0',poly=rect(585,1246,706,1312))
+nopurple('a_glove','8569_0',ell=(761,941,48,49))
+part('a_hurt','8574_0'); part('a_ko','8574_1'); part('a_super','8574_2'); part('a_win','8569_1'); part('a_scared','8573_0'); part('a_full','8569_0')
+# --- Fabrizio, guitar
+for k,n in dict(f_stand='8571_0',f_cloud='8571_3',f_guitar='8571_4',f_walk='8572_1',f_run='8572_3',guitar='8571_2',evilbot='8571_1').items(): part(k,n)
+im=Image.open('art/cut/aura.png'); save('aura',im,1055,495,.4)
+# --- robot friend
+for i,k in enumerate(['r_ok','r_calm','r_happy','r_mad']): part(k,f'8576_{i}',.4)
+# --- luchador
+part('l_head','8579_0',poly=[(440,660),(705,660),(705,850),(655,872),(640,884),(500,890),(485,884),(440,850)])
+part('l_gloveB','8579_0',ell=(320,1129,68,52))
+im,x,y=get('8579_0'); im=mask(im,x,y,ell=(846,1082,70,79)); a=np.array(im).astype(int); gr=(np.ptp(a[:,:,:3],axis=2)<14)&(a[:,:,0]>60); a[ndi.binary_dilation(gr,iterations=1),3]=0; save('l_gloveF',Image.fromarray(a.astype(np.uint8)),x,y)
+part('l_ko','8591_3',1); part('l_kick','8578_0')
+# --- pejelagarto
+im,x,y=get('8586_0')
+arm=[(1258,722),(1290,690),(1440,498),(1460,510),(1552,650),(1552,750),(1435,750),(1440,640),(1436,562),(1395,640),(1335,742),(1318,772),(1290,770)]
+legL=[(1244,1026),(1290,1016),(1300,1060),(1315,1180),(1290,1240),(1215,1240),(1215,1170),(1244,1165)]
+legR=[(1318,1003),(1356,985),(1380,1050),(1408,1140),(1385,1205),(1312,1190),(1312,1140),(1340,1130)]
+tail=[(1397,874),(1420,905),(1500,1015),(1620,1060),(1680,1110),(1640,1180),(1560,1215),(1520,1270),(1470,1262),(1470,1155),(1560,1160),(1600,1110),(1560,1090),(1480,1090),(1420,1010),(1388,925),(1388,905)]
+jaw=[(1190,812),(1168,823),(1130,832),(1070,868),(1006,916),(985,935),(1000,952),(1060,930),(1110,905),(1165,872),(1196,835)]
+save('p_claw',mask(im,x,y,poly=[(1462,640),(1500,632),(1552,650),(1552,750),(1435,750),(1440,672)]),x,y,.85); save('p_arm',mask(im,x,y,poly=arm),x,y,.85); save('p_legL',mask(im,x,y,poly=legL),x,y,.85); save('p_legR',mask(im,x,y,poly=legR),x,y,.85)
+save('p_tail',mask(im,x,y,poly=tail),x,y,.85); save('p_jaw',mask(im,x,y,poly=jaw),x,y,.85)
+b=im
+for p in (arm,legL,legR,tail): b=mask(b,x,y,poly=[(x-9,y-9),(x+2000,y-9),(x+2000,y+2000),(x-9,y+2000)],erase=p)
+# take the jaw out of the body: chin becomes plain body green, the rest transparent
+a=np.array(b); jm=np.array(mask(Image.new('RGBA',b.size,(255,)*4),x,y,poly=jaw))[:,:,3]>40
+yy,xx=np.mgrid[0:a.shape[0],0:a.shape[1]]; chin=(xx+x)>1064+(925-(yy+y))*.25
+a[jm&chin]=(32,128,0,255); a[jm&~chin]=0
+op=ndi.binary_opening(a[:,:,3]>90,iterations=6); l,n=ndi.label(op); op=l==1+int(np.argmax(ndi.sum(op,l,range(1,n+1)))); a[~ndi.binary_dilation(op,iterations=9),3]=0
+save('p_body',Image.fromarray(a),x,y,.85)
+part('p_ball','8587_0',.85); part('p_full','8586_0',.7); part('c_1','8585_0',.7); part('c_2','8585_1',.7)
+# --- worlds 2-4
+def white(im):
+    a=np.array(im); f=ndi.binary_fill_holes(a[:,:,3]>110)&(a[:,:,3]<200); al=a[:,:,3:4]/255.; a[f]=np.dstack([a[:,:,:3]*al+250*(1-al),np.full(al.shape,255)])[f]; return Image.fromarray(a.astype(np.uint8))
+part('s_1','xsp1_0',.85); part('s_2','xsp2_0',.85); 
+im,x,y=get('xsp3_0'); q=Image.new('RGBA',(im.width+20,im.height)); q.paste(im.crop((0,0,1753-x,im.height)),(0,0)); d=ImageDraw.Draw(q); e=[(1753-x+int(17*np.sin(t)),int(1076-y-37*np.cos(t))) for t in np.linspace(0,np.pi,24)]; d.polygon(e,fill=(128,125,0,255)); d.line(e,fill=(0,0,0,255),width=7,joint='curve'); save('s_3',q,x,y,.85)  # the drawing runs off the page here: close the shape
+im,x,y=get('8603_3')
+gA=[(705,930),(780,890),(850,850),(925,858),(946,893),(925,925),(903,935),(895,960),(880,995),(830,1010),(800,1045),(705,1045)]
+gB=[(1314,892),(1336,864),(1400,865),(1470,925),(1540,955),(1540,1055),(1440,1055),(1370,1010),(1345,960),(1320,918)]
+gL=[(1020,1066),(1064,1074),(1068,1250),(925,1255),(925,1190),(985,1190),(980,1120)]; gR=[(1137,1082),(1172,1066),(1205,1078),(1245,1275),(1140,1275),(1128,1150)]; gH=rect(1040,570,1220,763)
+for k,p in dict(g_armL=gA,g_armR=gB,g_legL=gL,g_legR=gR,g_head=gH).items(): save(k,white(mask(im,x,y,poly=p)) if k=='g_head' else mask(im,x,y,poly=p),x,y,.8)
+b=im
+for p in (gA,gB,gL,gR,gH): b=mask(b,x,y,poly=rect(x-9,y-9,x+2000,y+2000),erase=p)
+a=np.array(b); l,n=ndi.label(a[:,:,3]>40); a[~ndi.binary_dilation(l==1+int(np.argmax(ndi.sum(a[:,:,3]>0,l,range(1,n+1)))),iterations=2),3]=0; save('g_body',Image.fromarray(a),x,y,.8)
+im,x,y=get('8602_0'); save('g_open',white(mask(im,x,y,poly=rect(1010,825,1180,1014))),x,y,1)
+part('w_1','xrab_0',.8); part('w_2','xrag_0',.8); part('w_par','xpar_0',.7); part('w_a','8605_9',.8); part('w_b','8605_8',.8); part('w_c','8606_5',.8)
+im,x,y=get('8606_5'); wa=[(x+a/1.6,y+b/1.6) for a,b in [(313,300),(311,262),(328,190),(331,150),(345,100),(420,0),(500,0),(500,130),(330,310)]]  # the smiling rabbit's throwing arm
+save('w_arm',mask(im,x,y,poly=wa),x,y,.8); save('w_bust',mask(im,x,y,poly=rect(x-9,y-9,x+2000,y+2000),erase=wa),x,y,.8)
+part('m_body','8606_8',1); part('m_seg','8606_10',1); part('m_knee','8606_11',1); part('m_foot','8606_9',1); part('laser','8598_0',.8)
+for i,k in enumerate(['k_rad','k_ice','k_car','k_ray']): part(k,f'8606_{i}',.8)
+part('k_skull','8606_4',.8); part('k_bat','8606_6',.8); part('k_dyn1','8605_0',.7); part('k_dyn2','8605_1',.7); part('k_gun','8605_2',.8)
+part('pres_1','xcr1_0',.75); part('pres_2','xcr2_0',.75); part('pres_cart','8589_0',.8); part('pres_burn','xburn_0',.9); im,x,y=get('8589_0'); save('cart',mask(im,x,y,poly=[(x+56,y+186),(x+150,y+185),(x+274,y+181),(x+290,y+225),(x+262,y+240),(x+215,y+325),(x+90,y+325),(x+50,y+235)]),x,y,.8)
+# the judge: spring and wig, empty desk, hammer (his arms are thin ink lines, the right one is redrawn in the game so that it can swing)
+im,x,y=get('8593_3'); im=mask(im,x,y,poly=rect(x-9,y-9,1712,884),erase=rect(1629,789,1790,884)); a=np.array(im).astype(float); yy,xx=np.mgrid[0:a.shape[0],0:a.shape[1]]; lum=a[:,:,:3].mean(2); q=(lum>8)&(np.ptp(a[:,:,:3],axis=2)<40)&(((xx+x<1528)&(yy+y>804)&(lum>160))|((xx+x>1600)&(yy+y>855)&(lum>165))); a[ndi.binary_dilation(q,iterations=1)&(lum>60)&((lum<146)|(lum>160)),3]=0; save('j_top',Image.fromarray(a.astype(np.uint8)),x,y,1)
+part('j_desk','8593_1',.8)
+rw=Image.open('art/capturas/IMG_8593.PNG').convert('RGBA').crop((1680,700,1790,850)); save('j_ham',mask(rw,1680,700,poly=[(1719,721),(1727,717),(1737,715.5),(1746,717),(1755,723),(1762,729.5),(1764.5,737.5),(1769.5,736.5),(1775,740),(1777.5,744),(1775,751),(1768,760.5),(1765.5,761.5),(1759,756),(1757.5,751),(1749,754),(1744,760),(1732,779),(1719,806),(1705,833),(1700,837),(1694,835),(1691.5,829),(1694,822),(1712,791),(1725,773),(1738.5,749),(1738,740),(1740.5,730.5),(1734,725.5),(1727,722.5),(1720,723)]),1680,700,1.6)
+part('e_on','8598_4',.7); part('e_off','8598_5',.7)
+part('lp_head','8580_0',poly=[(440,500),(700,500),(700,850),(655,872),(640,884),(500,890),(485,884),(440,850)]); part('lp_ko','8610_2',.8); im,x,y=get('xsp1_0'); save('s_hand',mask(im,x,y,poly=[(745,955),(800,955),(868,1046),(850,1082),(745,1035)]),x,y,1); part('lp_badge','8580_0',poly=rect(510,915,580,997))
+# the red and the blue one of level 2: thin pale seams inside the body painted over, the blue hood completed from the page
+def body(key,name,col,s=.8,hood=None):
+    im,x,y=get(name); a=np.array(im)
+    if hood:
+        x0,y0,x1,y1=hood; pg=np.array(Image.open('art/capturas/IMG_'+name[:4]+'.PNG').convert('RGB'))[y0:y1,x0:x1].astype(int); mx,mn=pg.max(2),pg.min(2); al=np.where(mn<20,255,np.clip((235-mn)*1.6,0,255))
+        a[y0-y:y1-y,x0-x:x1-x]=np.dstack([np.where((al<250)[:,:,None],np.array([18,8,18]),pg),al]).astype(np.uint8)
+    m=cv2.medianBlur(a[:,:,:3],15); C=np.array(col); near=np.abs(m.astype(int)-C).max(2)<40; q=near&(a[:,:,3]>120)&(a[:,:,:3].min(2)>30)&(np.abs(a[:,:,:3].astype(int)-C).max(2)>8); a[q,:3]=C; save(key,Image.fromarray(a),x,y,s)
+body('red_1','8612_0',(245,0,0)); body('red_2','8584_0',(245,0,0)); body('blue_1','8612_1',(0,103,245),hood=(1300,231,1440,420)); body('blue_2','8584_1',(0,103,245)); part('stick','8584_2',.8)
+# --- generated art
+def unkey(p,connected=False):
+    im=np.array(Image.open(p).convert('RGB')).astype(np.float32); K=np.median(im[:40].reshape(-1,3),0)
+    d=np.abs(im-K).max(2); al=np.clip((d-28)/110,0,1)
+    if connected:
+        l,n=ndi.label(al<.35); big=[i+1 for i,s in enumerate(ndi.sum(al<.35,l,range(1,n+1))) if s>250]; near=ndi.binary_dilation(np.isin(l,big),iterations=5)
+        al=np.where(near,al,1)
+    c=np.where(al[:,:,None]>.02,(im-(1-al[:,:,None])*K)/np.maximum(al[:,:,None],.02),0).clip(0,255)
+    fr=(al<1)|ndi.binary_dilation(al<.5,iterations=2); m=np.minimum(c[:,:,0],c[:,:,2])-c[:,:,1]; ex=np.where(fr,np.clip(m-20,0,None),0)
+    c[:,:,0]-=ex; c[:,:,2]-=ex
+    if 'fore' in p: c[:]=(58,22,58)
+    return Image.fromarray(np.dstack([c.clip(0,255),al*255]).astype(np.uint8))
+def bgsave(key,im,h,q=82):
+    im=im.resize((round(im.width*h/im.height),h),Image.LANCZOS); im.save(f'public/img/{key}.webp',quality=q,method=4); atlas[key]=[0,0,*im.size]
+G='art/gen/'
+def split(src,names,h,order):
+    im=unkey(G+src); a=np.array(im)[:,:,3]>90; lab,n=ndi.label(ndi.binary_dilation(a,iterations=9)); ob=[(o,i+1) for i,o in enumerate(ndi.find_objects(lab)) if (lab[o]==i+1).sum()>20000]
+    ob.sort(key=lambda t:order(t[0])); print(src,len(ob))
+    for nm,(o,i) in zip(names,ob):
+        r=im.crop((o[1].start,o[0].start,o[1].stop,o[0].stop)); r=r.crop(r.getchannel('A').getbbox()); f=h
+        if nm=='m_plank': r=r.crop((0,0,r.width,round(r.height*.33)))   # only the top of the table: it hangs from ropes
+        if nm=='j_barrel': r=r.crop((0,0,r.width,round(r.height*.52)))
+        r=r.resize((round(r.width*f),round(r.height*f)),Image.LANCZOS); r.save(f'public/img/{nm}.webp',quality=88,method=6); atlas[nm]=[0,0,*r.size]
+def JAIL():
+    od=lambda o:(o[0].start>850,o[1].start)
+    for k in ('mine','prison'): i=Image.open(G+k+'.jpg').convert('RGB'); bgsave(k,i.crop((int(i.width*.022),int(i.height*.035),int(i.width*.978),int(i.height*.965))),860,80)
+    for k,m in (('mexit',.01),('court',.01),('cell',.05)): i=Image.open(G+k+'.jpg').convert('RGB'); bgsave(k,i.crop((int(i.width*m),int(i.height*m),int(i.width*(1-m)),int(i.height*(1-m)))),800)
+    for k,t in (('mground',.2),('jground',.05)): i=Image.open(G+k+'.jpg').convert('RGB'); bgsave(k,i.crop((int(i.width*.025),int(i.height*t),int(i.width*.975),int(i.height*.97))),240)
+    i=Image.open(G+'shed.jpg').convert('RGB'); bgsave('shed',i.crop((int(i.width*.03),int(i.height*.045),int(i.width*.97),int(i.height*.955))),860); split('bags.jpg',['bags'],.6,lambda o:0); split('shack.jpg',['shack'],.6,lambda o:0)
+    split('mprops.jpg',['m_rock','m_crate','m_ball','m_plank'],.45,od); split('jprops.jpg',['j_cart','j_lock','j_barrel','j_beam'],.45,od); split('cage.jpg',['cage'],.6,lambda o:0)
+if not os.environ.get('SKIPBG'):
+    bgsave('wall1',unkey(G+'wall1.jpg'),760); bgsave('wall2',unkey(G+'wall2.jpg'),760)
+    bgsave('sky',Image.open(G+'sky1.jpg').convert('RGB'),800)
+    g=Image.open(G+'ground1.jpg').convert('RGB'); bgsave('ground',g.crop((8,42,g.width-8,g.height-6)),240)
+    a=Image.open(G+'arena.jpg').convert('RGB'); bgsave('arena',a.crop((130,95,3040,1262)),960)
+    bgsave('campus',Image.open(G+'campus.jpg').convert('RGB').crop((120,70,2632,1466)),800); bgsave('cuarto',Image.open(G+'cuarto.jpg').convert('RGB').crop((140,90,2610,1440)),800)
+    bgsave('stage',Image.open(G+'stage.jpg').convert('RGB'),860)
+    l=unkey(G+'logo.jpg'); bgsave('logo',l.crop(l.getchannel('A').getbbox()),560,90)
+    split('props.jpg',['dumpster','crates2','trashcan','boxes','amp','crate'],.5,lambda o:(o[0].start>900,o[1].start))
+    split('plat.jpg',['awning','balcony','plank'],.5,lambda o:o[0].start)
+    sw=Image.open(G+'sewer.jpg').convert('RGB'); bgsave('sewer',sw.crop((130,70,sw.width-130,sw.height-70)),960)
+    split('pipe.jpg',['pipe'],.6,lambda o:0); split('floor.jpg',['floor'],.6,lambda o:0)
+    split('fore.jpg',['fg_lamp','fg_cable','fg_trash','fg_hyd','fg_weed'],1,lambda o:o[1].start)
+    for k in ('desert','temple','plant','reactor','forest','camp'):
+        i=Image.open(G+k+'.jpg').convert('RGB'); m=.022 if k!='reactor' else .035; bgsave(k,i.crop((int(i.width*m),int(i.height*m*1.6),int(i.width*(1-m)),int(i.height*(1-m*1.6)))),860,80)
+    for k,t,bt in (('dground',.235,.8),('pground',.17,.98),('cground',.2,.98),('fground',.27,.9)):
+        i=Image.open(G+k+'.jpg').convert('RGB'); A=np.array(i)
+        if k=='cground': q=ndi.binary_dilation((A.min(2)>205)&(np.arange(A.shape[0])[:,None]<A.shape[0]*.5),iterations=4); A[q]=(62,38,26); i=Image.fromarray(A)
+        bgsave(k,i.crop((int(i.width*.025),int(i.height*t),int(i.width*.975),int(i.height*bt))),240)
+    od=lambda o:(o[0].start>850,o[1].start)
+    split('dprops.jpg',['d_block','d_col','d_pot','d_slab'],.45,od); split('pprops.jpg',['p_barrel','p_barrel2','p_cube','p_wash','p_beam'],.45,od); split('fprops.jpg',['f_stump','f_rock','f_logs','f_log'],.45,od); split('bear.jpg',['bear1','bear2'],.5,lambda o:o[1].start); split('fire.jpg',['fire'],.45,lambda o:0); split('cprops.jpg',['c_bags','c_crate','c_hay','c_plank'],.45,od)
+    json.dump(atlas,open('src/atlas.json','w'))
+if not os.environ.get('SKIPBG') or os.environ.get('ONLY')=='jail':  # levels 5 and 6: mine, court, prison
+    JAIL()
+if os.environ.get('SKIPBG'):
+    old=json.load(open('src/atlas.json')); old.update(atlas); json.dump(old,open('src/atlas.json','w'))
+print({k:v for k,v in atlas.items()})
+A=json.load(open('src/atlas.json')); json.dump({k:v for k,v in A.items() if os.path.exists(f'public/img/{k}.webp')},open('src/atlas.json','w'))  # forget pictures that were removed

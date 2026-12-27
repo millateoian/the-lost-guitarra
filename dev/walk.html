@@ -1,0 +1,5 @@
+<!doctype html><meta charset=utf-8><body style="margin:0;background:#cdb"><canvas id=c hidden></canvas><canvas id=k width=1800 height=760></canvas>
+<script type=module>
+import {loadAll} from '/src/assets.ts'; import {POSES,drawRig,ALVARO,runPose} from '/src/rig.ts';
+await loadAll(()=>{},'../'); const c=k.getContext('2d'); for(let j=0;j<12;j++){c.save();c.translate(150+(j%6)*300,360+(j/6|0)*375);c.scale(.55,.55);drawRig(c,ALVARO,runPose(POSES.idle,j/12),1);c.restore();}
+</script>

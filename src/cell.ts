@@ -1,0 +1,33 @@
+// Level 6, first part: Alvaro digs his way out of the cell with a spoon and hides it when the guard looks in.
+import { Ctx, img, mid } from './assets'; import { drawRig, ALVARO, COP, POSES, LPOSES, lerpPose, copy } from './rig'; import { World } from './world'; import { rnd, clamp, txt, heart, INK } from './fx'; import * as I from './input'; import { sfx } from './audio';
+const NEED = 30;
+/** the spoon, held by its handle at the origin and pointing to the right */
+export function spoon(c: Ctx, s = 1) { c.save(); c.scale(s, s); c.lineCap = 'round'; for (const [l, q] of [[16, INK], [7, '#d5dae6']] as [number, string][]) { c.strokeStyle = q; c.lineWidth = l; c.beginPath(); c.moveTo(-30, 0); c.lineTo(52, 0); c.stroke(); } c.fillStyle = '#d5dae6'; c.strokeStyle = INK; c.lineWidth = 5; c.beginPath(); c.ellipse(72, 0, 27, 17, 0, 0, 7); c.fill(); c.stroke(); c.fillStyle = '#fff'; c.beginPath(); c.ellipse(66, -5, 11, 5, -.2, 0, 7); c.fill(); c.restore(); }
+export class Cell {
+  /** caught digging: he loses all his hearts */ get lost() { return this.st === 'caught' && this.gt > 1.5; } get part() { return this.n / NEED; }
+  n = 0; t = 0; dig = 9; st: 'away' | 'warn' | 'look' | 'caught' | 'done' = 'away'; gt = 0; wait = 3.4; over = 0; pose = copy(POSES.idle); peek = 0; msg = '¡Si el guardia te ve cavando, pierdes TODAS tus vidas!'; msgT = 3.4;
+  constructor(public w: World) { }
+  say(s: string, d = 2) { this.msg = s; this.msgT = d; sfx('talk'); }
+  update(dt: number) {
+    this.t += dt; this.gt += dt; this.dig += dt; this.msgT -= dt; const hit = this.st !== 'caught' && ((['punch', 'kick', 'ok'] as const).map(b => I.hit(b)).some(Boolean) || I.taps.length > 0); if (this.st === 'done') { this.over += dt; this.w.fx.update(dt); return; }
+    const to = (s: Cell['st']) => { this.st = s; this.gt = 0; };
+    if (this.st === 'away' && this.gt > this.wait) { to('warn'); sfx('stomp', .6); this.say('¡Viene el guardia! ¡Esconde la cuchara!', 1.8); } else if (this.st === 'warn' && this.gt > 1.35) to('look'); else if ((this.st === 'look' && this.gt > 1.7)) { to('away'); this.wait = rnd(2.6, 4); }
+    if (this.st === 'warn' && Math.floor(this.gt / .3) !== Math.floor((this.gt - dt) / .3)) sfx('stomp', .4, 1.3);
+    if (hit && this.dig > .09) { if (this.st === 'look') { if (this.gt > .4) { to('caught'); sfx('hurt'); this.w.fx.shake = 14; this.say('¡Nooo! ¡Te vio cavando!', 2.4); } } else if (this.st !== 'caught') { this.dig = 0; this.n++; sfx('hit', .5, 1.7); this.w.fx.shake = Math.max(this.w.fx.shake, 3); this.w.fx.dust(0, 0, 3, '#a9c4c8'); if (this.n >= NEED) { to('done'); sfx('win', 1, 1.2); this.w.fx.poof(0, 0, 130, '#a9c4c8'); } } }
+    this.peek += ((this.st === 'look' || this.st === 'caught' ? 1 : 0) - this.peek) * (1 - Math.exp(-12 * dt)); this.w.fx.update(dt);
+    const hide = this.st === 'look', P = hide || this.st === 'caught' ? POSES.idle : this.dig < .07 ? POSES.punch : this.dig < .6 ? POSES.windup : POSES.idle, o = lerpPose(this.pose, P, 1 - Math.exp(-40 * dt)); o.hd = this.st === 'caught' ? 'a_worry' : hide ? 'a_grin' : 'a_mad'; o.bflip = P.bflip; this.pose = o; }
+  draw(c: Ctx, W: number, H: number, touch: boolean, bubble: (s: string, x: number, y: number, tip: number) => void) {
+    const i = img.cell, s = Math.max(W / i.width, H / i.height), sh = this.w.fx.shake * .6; c.save(); c.translate(rnd(-sh, sh), rnd(-sh, sh)); c.drawImage(i, (W - i.width * s) / 2, H - i.height * s, i.width * s, i.height * s); const fl = H * .9, hx = W * .52, hy = fl - 108, u = clamp(this.n / NEED, 0, 1), r = 16 + u * 92;
+    c.strokeStyle = INK; c.lineWidth = 5; c.lineCap = 'round'; for (let k = 0; k < 7; k++) { const a = k * .9 + .3, q = r + 14 + (k % 3) * 16 * (.3 + u); c.beginPath(); c.moveTo(hx + Math.cos(a) * r, hy + Math.sin(a) * r); c.lineTo(hx + Math.cos(a + .1) * q, hy + Math.sin(a + .1) * q); c.stroke(); }
+    c.fillStyle = '#1c1426'; c.lineWidth = 8; c.beginPath(); for (let k = 0; k < 14; k++) { const a = k / 14 * 6.283, q = r * (1 + Math.sin(k * 5.3) * .1); c.lineTo(hx + Math.cos(a) * q, Math.min(fl, hy + Math.sin(a) * q)); } c.closePath(); c.fill(); c.stroke();
+    if (this.st === 'done') { c.save(); c.beginPath(); c.arc(hx, hy, r - 4, 0, 7); c.clip(); const g = c.createRadialGradient(hx, hy, 5, hx, hy, r); g.addColorStop(0, 'rgba(255,240,170,.9)'); g.addColorStop(1, 'rgba(255,240,170,0)'); c.fillStyle = g; c.fillRect(hx - r, hy - r, r * 2, r * 2); c.restore(); }
+    const e = this.st === 'done' ? clamp((this.over - .5) * 1.3, 0, 1) : 0, x = hx - 150 + e * 150; if (e < 1) { c.save(); c.globalAlpha = 1 - e * e; c.translate(x, fl + 6 - e * 60); const S = .36 * (1 - e * .5); c.scale(S, S); drawRig(c, ALVARO, this.pose, Math.floor(this.t * 12)); if (this.st !== 'look' && this.st !== 'caught') { c.translate(this.pose.fh[0] + 14, this.pose.fh[1]); spoon(c, 1.9); } else if (this.st === 'look') { txt(c, '♪', 190 + Math.sin(this.t * 6) * 20, -720 - (this.t * 60 % 60), 110, '#fff3b0'); } c.restore(); }
+    c.save(); c.translate(W * .72, H * .46 + Math.sin(this.t * 2.6) * 10); c.scale(.17, .17); mid(c, this.st === 'away' ? this.n > 14 ? 'r_happy' : 'r_ok' : 'r_mad'); c.restore();
+    c.save(); c.translate(hx, hy); this.w.fx.draw(c); c.restore();
+    if (this.peek > .02) { c.save(); c.translate(-190 + this.peek * 330, H + 40); c.scale(.62, .62); drawRig(c, COP, this.st === 'caught' ? lerpPose(LPOSES.windup, LPOSES.jump, .5 + Math.sin(this.t * 14) * .5) : LPOSES.idle, Math.floor(this.t * 12)); c.restore(); if (this.st === 'look') txt(c, '¿TODO BIEN?', 210 * this.peek + 60, H - 420, 38, '#fff3d6'); if (this.st === 'caught') txt(c, '¡EEEEH!', 210 * this.peek + 60, H - 420, 52, '#ff5a4a'); }
+    if (this.st === 'warn') { const k = Math.floor(this.gt * 8) % 2; txt(c, '!', 70, H * .55, 110, k ? '#ff4a3a' : '#ffcf33'); }
+    c.restore(); const bw = Math.min(520, W - 420), bx = W / 2 - bw / 2; txt(c, 'TÚNEL', W / 2, 34, 30, '#ffcf33'); c.fillStyle = '#3a2438'; c.strokeStyle = INK; c.lineWidth = 7; c.beginPath(); c.roundRect(bx, 54, bw, 24, 10); c.stroke(); c.fill(); if (u > 0) { c.fillStyle = '#ffb03a'; c.beginPath(); c.roundRect(bx, 54, Math.max(12, bw * u), 24, 10); c.fill(); }
+    if (this.st === 'away' && this.n < 6) txt(c, touch ? '¡TOCA CAVAR MUCHAS VECES!' : '¡PRESIONA J MUCHAS VECES PARA CAVAR!', W / 2, 118, 32); else if (this.st === 'warn' || this.st === 'look') txt(c, '¡QUIETO!', W / 2, 124, 52, '#ff5a4a');
+    const p = this.w.p, left = this.st === 'caught' ? Math.max(0, p.maxHp - Math.floor(this.gt * 6)) : p.hp; for (let i = 0; i < p.maxHp; i++) heart(c, 50 + i * 42, 40, 1.35, i < left);
+    if (this.msgT > 0) bubble(this.msg, W * .72, H * .46 - 62, W * .72); }
+}

@@ -1,0 +1,11 @@
+<!doctype html><meta charset=utf-8><body style="margin:0;background:#cdb"><canvas id=c hidden></canvas><canvas id=k width=1900 height=1500></canvas>
+<script type=module>
+import {loadAll} from '/src/assets.ts'; import {POSES,LPOSES,drawRig,ALVARO,LUCHA,runPose} from '/src/rig.ts'; import {drawPeje} from '/src/boss.ts';
+await loadAll(()=>{},'../'); const c=k.getContext('2d'); c.font='16px sans-serif'; let i=0; const cell=(n,f)=>{const x=95+(i%10)*190,y=230+(i/10|0)*235; i++; c.save(); c.translate(x,y); f(); c.restore(); c.fillStyle='#000'; c.fillText(n,x-80,y+18);};
+for(const n in POSES) cell(n,()=>{c.scale(.27,.27); drawRig(c,ALVARO,POSES[n],1)});
+while(i%10)i++; for(let j=0;j<8;j++) cell('run'+j,()=>{c.scale(.27,.27); drawRig(c,ALVARO,runPose(POSES.idle,j/8),1)});
+while(i%10)i++; for(const n in LPOSES) cell(n,()=>{c.scale(.29,.29); drawRig(c,LUCHA,LPOSES[n],1)});
+while(i%10)i++; for(let j=0;j<8;j++) cell('lrun'+j,()=>{c.scale(.29,.29); drawRig(c,LUCHA,runPose(LPOSES.idle,j/8,true),1)});
+i=50; const R=(o)=>({af:0,leg:0,arm:0,as:1,jaw:0,tail:0,lean:0,sq:0,...o}); [R({}),R({jaw:.5,lean:.1,arm:-.5}),R({arm:.5,as:1.1,lean:.16,jaw:.28}),R({af:1,lean:-.14,jaw:.1}),R({af:.45,lean:-.05})].forEach((r,j)=>{c.save();c.translate(230+j*380,1480);c.scale(.36,.36);drawPeje(c,r,j);c.restore()});
+document.title='ok';
+</script>
