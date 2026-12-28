@@ -21,7 +21,7 @@ const ATK: Record<string, Atk> = {
   k: { n: 'k', total: .42, w: .11, on: .11, off: .25, dmg: 2, reach: 138, up: 180, wp: 'kickw', pose: 'kick', snd: 'whoosh' }, air: { n: 'air', total: .42, w: .04, on: .05, off: .38, dmg: 2, reach: 120, up: 170, wp: 'jump', pose: 'airkick', snd: 'whoosh' },
 };
 export class Player {
-  x = 150; y = 0; vx = 0; vy = 0; face = 1; on = true; hp = 5; maxHp = 5; meter = 0; inv = 0; st = 'norm'; t = 0; a: Atk | null = null; combo = 0; comboT = 0; seen = new Set<Target>(); pose = copy(POSES.idle); run = 0; coy = 0; cd = 0; sq = 0; drop = 0; airDash = true; flash = 0; ghosts: { x: number; y: number; f: number; p: Pose; t: number }[] = []; ctl = true; anim = 0; god = false; airA = true; fling = false; chill = 0; poison = 0; poisonT = 0; umb = false; umbK = 0; net = 0; /* caught in a hunter's net */
+  x = 150; y = 0; vx = 0; vy = 0; face = 1; on = true; hp = 5; maxHp = 5; meter = 0; inv = 0; st = 'norm'; t = 0; a: Atk | null = null; combo = 0; comboT = 0; seen = new Set<Target>(); pose = copy(POSES.idle); run = 0; coy = 0; cd = 0; sq = 0; drop = 0; airDash = true; flash = 0; ghosts: { x: number; y: number; f: number; p: Pose; t: number }[] = []; ctl = true; anim = 0; god = false; airA = true; fling = false; chill = 0; poison = 0; poisonT = 0; umb = false; umbK = 0; robo = false; /* 82 is the one who fights (level 14) */ net = 0; /* caught in a hunter's net */
   get crouch() { return this.on && I.st.y > .5 && this.st === 'norm' && this.ctl && Math.abs(I.st.x) < .5; }
   hurt(w: World, dir: number) {
     if (this.inv > 0 || this.st === 'super' || this.st === 'dead' || this.st === 'win' || !this.ctl || this.god) return false;
@@ -59,7 +59,7 @@ export class Player {
     else if (this.st === 'hurt') { if (!this.fling) this.vx *= Math.exp(-2 * dt); if (this.t > .42 || (this.fling && this.on)) { this.st = 'norm'; this.fling = false; } }
     else if (this.st === 'dead') this.vx *= Math.exp(-(this.on ? 7 : 1) * dt);
     else this.vx *= Math.exp(-12 * dt);
-    const y0 = this.y, was = this.on, v0 = this.vy; if (this.st !== 'dash' && this.st !== 'super') this.vy = Math.min(1250, this.vy + (this.vy > 0 ? 2850 : 2450) * dt); else this.vy = 0; if (this.umb) this.vy = Math.min(this.vy, 230); // he floats down
+    const y0 = this.y, was = this.on, v0 = this.vy; if (this.st !== 'dash' && this.st !== 'super') this.vy = Math.min(1250, this.vy + (this.vy > 0 ? 2850 : 2450) * dt); else this.vy = 0; if (this.robo && this.ctl && I.held('jump')) this.vy = Math.min(this.vy, 260); if (this.umb) this.vy = Math.min(this.vy, 230); // he floats down
     this.x = clamp(this.x + this.vx * dt, w.left + 28, w.right - 28); this.y += this.vy * dt; this.on = false;
     if (this.vy >= 0) { const f = w.floorAt(this.x, y0, this.y, this.drop > 0); if (f !== null) { this.y = f; this.on = true; this.vy = 0; if (!was) { this.sq = clamp(v0 / 4200, .08, .28); w.fx.dust(this.x, f, 4); sfx('land', .5); if (this.a?.n === 'air') this.a = null; } } }
     for (const g of this.ghosts) g.t -= dt; this.ghosts = this.ghosts.filter(g => g.t > 0);
@@ -75,14 +75,19 @@ export class Player {
     this.pose = ease(this.pose, tg, r, dt);
   }
   strike(w: World, dmg: number, reach: number, up: number, launch: boolean, back = 0) {
+    if (this.robo && this.st !== 'super') reach *= 1.75; // the ray of his eye
     const x0 = this.face > 0 ? this.x - back : this.x - reach, x1 = this.face > 0 ? this.x + reach : this.x + back, y0 = this.y - up, y1 = this.y - 8;
     for (const e of w.targets) if (e.alive && !this.seen.has(e) && e.x + e.w / 2 > x0 && e.x - e.w / 2 < x1 && e.y > y0 && e.y - e.h < y1) {
       this.seen.add(e); const hx = clamp(this.x + this.face * reach * .8, e.x - e.w * .4, e.x + e.w * .4), hy = clamp(this.y - (launch ? 150 : 100), e.y - e.h * .9, e.y - e.h * .15);
       if (e.hit(dmg, this.face, launch, w, hx, hy)) { const big = dmg > 1; w.fx.hit(hx, hy, big); w.impact(big ? .09 : .055, big ? 9 : 4); sfx(big ? 'bighit' : 'hit'); if (this.st !== 'super') this.meter = Math.min(5, this.meter + dmg * .16); if (this.a?.n === 'air') { this.vy = Math.min(this.vy, -430); } }
     }
   }
+  /** 82 fights himself: a blue ray out of his eye instead of fists */
+  drawRobo(c: Ctx) { const dead = this.st === 'dead', b = dead && this.on ? 0 : Math.sin(this.anim * 5) * 6, hot = !!this.a && this.t > this.a.on - .03 && this.t < this.a.off + .04, y = this.y - (dead ? this.on ? 40 : 80 : 96) + b; for (const g of this.ghosts) { c.save(); c.globalAlpha = g.t * 2; c.translate(g.x, g.y - 96); c.scale(.24, .24); mid(c, 'r_mad'); c.restore(); }
+    if (hot) { const L = this.a!.reach * 1.75, k = this.a!.dmg > 1 ? 1.6 : 1, y1 = y + (this.a!.launch ? -70 : 0); c.lineCap = 'round'; for (const [l, q] of [[30, INK], [21, '#1fa8ff'], [9, '#fff']] as [number, string][]) { c.strokeStyle = q; c.lineWidth = l * k * .8 + Math.sin(this.anim * 90) * 2; c.beginPath(); c.moveTo(this.x + this.face * 10, y); c.lineTo(this.x + this.face * L, y1); c.stroke(); } star(c, this.x + this.face * L, y1, 24 * k, 8, this.anim * 20, '#aee6ff', .5, 5); }
+    c.save(); c.translate(this.x, y); if (this.inv > 0 && this.st === 'norm' && Math.floor(this.inv * 16) % 2) c.globalAlpha = .45; if (this.st === 'super') { star(c, 0, 0, 120 + Math.sin(this.t * 50) * 14, 12, this.t * 14, '#1fa8ff', .6, 7); c.rotate(this.t * 26 * this.face); } else c.rotate(dead ? (this.on ? 1.4 : this.t * 5) : this.st === 'hurt' ? -this.t * 9 * this.face : clamp(this.vx / 1500, -.3, .3) + (hot ? -.12 * this.face : 0)); const k = .235 * (1 + this.sq * .6); c.scale(k, k); tinted(c, '#fff', this.flash > 0 ? .8 : 0, 420, q => mid(q, dead ? 'r_calm' : this.st === 'win' ? 'r_happy' : this.a || this.st !== 'norm' ? 'r_mad' : 'r_ok')); c.restore(); }
   draw(c: Ctx) {
-    const S = .235;
+    if (this.robo) return this.drawRobo(c); const S = .235;
     for (const g of this.ghosts) { c.save(); c.globalAlpha = g.t * 2; c.translate(g.x, g.y); c.scale(S * g.f, S); drawRig(c, ALVARO, g.p); c.restore(); }
     c.save(); c.translate(this.x, this.y); c.scale(this.face, 1); if (this.inv > 0 && this.st === 'norm' && Math.floor(this.inv * 16) % 2) c.globalAlpha = .45;
     if (this.st === 'super') { c.translate(0, -88 + Math.sin(this.t * 60) * 3); const k = .28, pu = 1 + Math.sin(this.t * 45) * .05; c.save(); c.scale(k * pu * 1.08, k * pu); c.globalAlpha = .5; mid(c, 'aura'); c.restore(); c.scale(k, k); c.translate(70, 10); mid(c, 'a_super'); }

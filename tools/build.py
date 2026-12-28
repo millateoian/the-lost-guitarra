@@ -173,6 +173,43 @@ if not os.environ.get('SKIPBG'):
     json.dump(atlas,open('src/atlas.json','w'))
 if not os.environ.get('SKIPBG') or os.environ.get('ONLY')=='jail':  # levels 5 and 6: mine, court, prison
     JAIL()
+# the Three Eyes (drawing 8604) in pieces: two jaws, three eyes with their crowns, two tentacles, the ball with the star; the column is drawn by the game
+def EYES():
+    pg=np.array(Image.open('art/capturas/IMG_8604.PNG').convert('RGB')); X0,Y0=540,500; a=pg[Y0:1290,X0:1640].copy(); H,W=a.shape[:2]; K=(18,8,18); GR=(100,100,100)
+    pale=a.min(2)>132; lab,n=ndi.label(pale); bgd=lab==lab[3,3]
+    for k in range(1,n+1):   # the faint drawing of the page before, seen through the paper
+        q=lab==k; m=a[q].astype(int).mean(0)
+        if q.sum()>60 and not (m.min()>238 and 740<np.where(q)[1].mean()+X0<1060 and 740<np.where(q)[0].mean()+Y0<1030): bgd|=q
+    al=np.where(bgd,0,255).astype(np.uint8); al=cv2.GaussianBlur(cv2.erode(al,np.ones((2,2),np.uint8)),(3,3),0)
+    poly=lambda P:np.array(Image.fromarray(np.zeros((H,W),np.uint8)).copy()) if not P else (lambda i:(ImageDraw.Draw(i).polygon([(x-X0,y-Y0) for x,y in P],fill=255),np.array(i))[1])(Image.new('L',(W,H),0))
+    def out(key,rgb,m): save(key,Image.fromarray(np.dstack([rgb,np.minimum(m,al if m is not al else al)]).astype(np.uint8)),X0,Y0,.8)
+    def pen(rgb,P,w=5.5,close=False):
+        i=Image.fromarray(rgb).resize((W*3,H*3)); d=ImageDraw.Draw(i); q=[((x-X0)*3,(y-Y0)*3) for x,y in P]; d.line(q+(q[:2] if close else []),fill=K,width=round(w*3),joint='curve'); return np.array(i.resize((W,H),Image.LANCZOS))
+    # each eye: its own pixels, the hidden side of the ball completed, and only the coloured parts of its crown
+    ell=lambda cx,cy,rx,ry:(((np.arange(W)+X0-cx)/rx)**2+((np.arange(H)[:,None]+Y0-cy)/ry)**2)<1
+    col=((a.max(2).astype(int)-a.min(2))>70)&(np.abs(a.astype(int)-(255,120,250)).max(2)>16)
+    def eye(key,el,crown,other,own=None):
+        cx,cy,rx,ry=el; b=[(cx-rx-X0)*3,(cy-ry-Y0)*3,(cx+rx-X0)*3,(cy+ry-Y0)*3]; base=Image.new('RGB',(W*3,H*3),(253,252,251)); ImageDraw.Draw(base).ellipse(b,outline=K,width=17); base=np.array(base.resize((W,H),Image.LANCZOS)); em=Image.new('L',(W*3,H*3),0); ImageDraw.Draw(em).ellipse(b,fill=255); em=np.array(em.resize((W,H),Image.LANCZOS))
+        hid=np.zeros((H,W),bool)
+        for q in other: hid|=q
+        cr=poly(crown)>0; c0=ndi.binary_opening(col&cr); near=cv2.dilate(c0.astype(np.uint8),cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(13,13)))>0; cr=c0|(near&cr&(a.max(2)<110)); cr=ndi.binary_closing(cr,iterations=1)
+        ring=~ell(cx,cy,rx-7,ry-7) if own is None else np.zeros((H,W),bool); o=np.where(((hid|ring)&~cr)[:,:,None],base,a); em=em if own is None else cv2.GaussianBlur(own.astype(np.uint8)*255,(3,3),0); fr=cv2.GaussianBlur(np.where(cr,255,0).astype(np.uint8),(3,3),0); A=np.maximum(em,fr)
+        save(key,Image.fromarray(np.dstack([o,A]).astype(np.uint8)),X0,Y0,.8)
+    l,_=ndi.label(a.min(2)>200); w3=cv2.dilate(ndi.binary_fill_holes(cv2.morphologyEx((l==l[1000-Y0,930-X0]).astype(np.uint8),cv2.MORPH_CLOSE,np.ones((25,25)))).astype(np.uint8),cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(11,11)))>0
+    CR1=[(714,738),(752,738),(764,700),(784,696),(800,712),(806,698),(830,700),(850,775),(782,802)]; CR2=[(908,684),(936,684),(944,656),(970,656),(990,680),(996,662),(1018,664),(1012,700),(1004,752),(934,752)]; CR3=[(880,798),(910,798),(914,778),(940,778),(944,802),(962,796),(994,798),(996,830),(972,836),(966,880),(896,880)]
+    e3=(cv2.dilate(w3.astype(np.uint8),np.ones((9,9)))>0)|(poly(CR3)>0)|ell(980,880,12,22); eye('o_e1',(843,845,76,83),CR1,[e3]); eye('o_e2',(977,822,76,81),CR2,[e3,ell(843,845,80,87)]); eye('o_e3',(934,942,80,82),CR3,[],w3)
+    # upper jaw: paint over the crowns that cover it
+    t=a.copy(); LO=[(704,694),(716,714),(740,729),(780,735),(820,737),(840,736),(890,733),(940,736),(980,737),(1000,736),(1040,733),(1090,727),(1134,717)]; PK=[(757,690),(764,700),(780,704),(820,712),(850,716),(900,716),(930,715),(1000,713),(1040,710),(1085,705),(1093,704)]
+    jaw=poly([(700,500),(1150,500),(1150,722),(1138,722)]+[(x,y+4) for x,y in LO[::-1]]+[(700,700)]); hole=(poly([(756,696),(790,696),(832,702),(842,745),(764,745)])|poly([(906,684),(944,656),(1016,662),(1012,700),(1004,745),(930,745),(904,712)]))>0
+    pk=poly([(700,500),(1150,500),(1150,704)]+PK[::-1]+[(700,699)])>0; t[hole&pk]=(255,120,250); t[hole&~pk]=GR; t2=pen(pen(t,PK),LO); t=np.where(cv2.dilate(hole.astype(np.uint8),np.ones((5,5)))[:,:,None]>0,t2,t); A=np.where(hole&(jaw>0),255,np.minimum(jaw,al)); save('o_top',Image.fromarray(np.dstack([t,A]).astype(np.uint8)),X0,Y0,.8)
+    out('o_low',a,poly([(700,1066),(740,1055),(798,1044),(860,1035),(905,1033),(950,1032),(1000,1022),(1040,1017),(1090,1019),(1130,1030),(1150,1060),(1150,1256),(700,1256)]))
+    out('o_t1',a,poly([(550,836),(660,836),(690,930),(740,920),(757,858),(770,852),(774,882),(740,990),(550,990)])); out('o_t2',a,poly([(1044,874),(1048,852),(1056,858),(1070,920),(1110,950),(1100,880),(1140,850),(1180,860),(1180,995),(1080,990),(1040,900)]))
+    b=poly([(1380,760),(1610,760),(1610,1000),(1380,1000)]); l,_=ndi.label((al>0)&(b>0)); k=l[880-Y0,1450-X0] or l[880-Y0,1494-X0]; save('o_ball',Image.fromarray(np.dstack([a,np.where(ndi.binary_fill_holes(l==k),255,0)]).astype(np.uint8)),X0,Y0,.6)
+def LAIR():
+    i=Image.open(G+'lair.jpg').convert('RGB'); bgsave('lair',i.crop((int(i.width*.03),int(i.height*.05),int(i.width*.97),int(i.height*.9))),860,82)
+    i=Image.open(G+'laground.jpg').convert('RGB'); bgsave('laground',i.crop((int(i.width*.02),int(i.height*.1),int(i.width*.98),int(i.height*.97))),240)
+if not os.environ.get('ONLY') or os.environ.get('ONLY')=='eyes': EYES()
+if not os.environ.get('SKIPBG') or os.environ.get('ONLY')=='eyes': LAIR()
 def JUNGLE():  # level 13
     i=Image.open(G+'jungle.jpg').convert('RGB'); bgsave('jungle',i.crop((int(i.width*.012),int(i.height*.02),int(i.width*.988),int(i.height*.93))),860,82)
     i=Image.open(G+'juground.jpg').convert('RGB'); bgsave('juground',i.crop((int(i.width*.02),int(i.height*.25),int(i.width*.98),int(i.height*.98))),240)

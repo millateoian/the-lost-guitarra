@@ -1,7 +1,7 @@
 // The walking levels as data: scenery, platforms, brawls and tips. Bosses live in boss.ts and bosses.ts.
 export type Prop = [k: string, x: number, s: number, flip?: boolean]; export type Ledge = [k: string, x: number, y: number, w: number];
 export type Walk = { name: string; bg: string; ground: string; dust: string; icon: string; foes: string; props: Prop[]; ledges: Ledge[]; brawls: { x: number; n: number; max: number; kinds: string[]; last?: string }[]; loose: [number, number, string][]; heart: [number, number]; tips: [number, string, string][]; gate?: [string, string, string]; rain?: boolean };
-export const LEVELS = 13, END = 6900, CHECKS = [170, 1750, 3150, 4650];
+export const LEVELS = 14, END = 6900, CHECKS = [170, 1750, 3150, 4650];
 /** [how far the prop's walkable top is below its picture top, side inset] */
 export const TOP: Record<string, [number, number]> = { dumpster: [8, 26], trashcan: [14, 14], crates2: [5, 16], d_block: [9, 14], d_col: [12, 26], d_pot: [8, 6], p_barrel: [12, 12], p_barrel2: [12, 12], p_cube: [16, 14], p_wash: [10, 12], c_bags: [6, 14], c_crate: [22, 14], c_hay: [6, 22], awning: [8, 25], balcony: [10, 10], plank: [12, 10], d_slab: [9, 14], p_beam: [10, 10], f_stump: [12, 24], f_rock: [10, 28], f_logs: [10, 26], f_log: [24, 12], c_plank: [0, 12], m_rock: [14, 22], m_crate: [10, 12], m_plank: [10, 16], j_cart: [10, 14], j_lock: [10, 12], j_barrel: [8, 8], j_beam: [8, 14], b_safe: [18, 14], b_desk: [18, 14], b_slab: [4, 12], g_block: [14, 16], g_box: [16, 12], g_plank: [14, 10] };
 export const WALKS: Record<number, Walk> = {
@@ -48,10 +48,11 @@ WALKS[13] = { name: '¡Salva al gorila!', bg: 'jungle', ground: 'juground', dust
     brawls: [{ x: 900, n: 5, max: 3, kinds: ['norm', 'fast'], last: 'net' }, { x: 2350, n: 7, max: 3, kinds: ['norm', 'fast', 'net'] }, { x: 3950, n: 8, max: 3, kinds: ['norm', 'fast', 'net'], last: 'big' }, { x: 5500, n: 12, max: 5, kinds: ['norm', 'fast', 'net'], last: 'big' }],
     loose: [[1600, 1950, 'norm'], [2950, 3200, 'net'], [3250, 3500, 'fast']], heart: [4000, -335],
     tips: [[0, 'r_mad', '¡Hay cazadores en la jungla! ¡Buscan a un gorila!'], [760, 'r_mad', '¡Cuidado con las redes! ¡Si te atrapan, pega muchas veces!'], [3000, 'r_ok', '¡Oigo al gorila! ¡Está más adelante!'], [4600, 'r_mad', '¡Ahí está! ¡Rompe la jaula a golpes!']] };
-export const NAMES: Record<number, string> = { 2: 'EL PEJELAGARTO', 4: 'EL GUARDIÁN CONEJO', 8: 'EL ESPÍRITU DE LA ARENA', 10: 'EL GORDOTE RADIACTIVO', 12: 'EL REY LUCHADOR' };
+export const NAMES: Record<number, string> = { 2: 'EL PEJELAGARTO', 4: 'EL GUARDIÁN CONEJO', 8: 'EL ESPÍRITU DE LA ARENA', 10: 'EL GORDOTE RADIACTIVO', 12: 'EL REY LUCHADOR', 14: 'LOS TRES OJOS', 15: 'ÁLVARO MALO' };
 export const ARENA: Record<number, { bg: string; ground: string; ledge: string; at: [number, number, number][]; intro: [number, string, string][]; win: string }> = {
   8: { bg: 'temple', ground: 'dground', ledge: 'd_slab', at: [[150, -150, 260], [920, -150, 260]], intro: [[.5, '82', 'Qué templo tan silencioso… No me gusta nada.']], win: '¡Salvaste a 82!' },
   10: { bg: 'reactor', ground: 'pground', ledge: 'p_beam', at: [[190, -150, 270], [870, -150, 270]], intro: [[.4, 'Álvaro', '¿Quién hizo ese eructo?'], [1.7, '82', '¡Arriba, Álvaro! ¡Cuidado!']], win: '¡Venciste al Gordote!' },
   4: { bg: 'camp', ground: 'cground', ledge: 'c_plank', at: [[170, -152, 270], [890, -152, 270]], intro: [[.4, 'Álvaro', '¿Un ejército de zanahorias? ¿Quién manda aquí?'], [2.2, '82', '¡Él! ¡El Guardián Conejo!']], win: '¡Venciste al Guardián Conejo!' },
+  14: { bg: 'lair', ground: 'laground', ledge: 'g_plank', at: [[170, -152, 270], [890, -152, 270]], intro: [[.4, 'Álvaro', '¡No confío en ti! ¡Tienes cara de tramposo!'], [2.6, '82', '¡Bien dicho! ¡Prepárate, que se enojó!']], win: '¡Venciste a los Tres Ojos!' },
   12: { bg: 'ring', ground: 'rground', ledge: 'b_slab', at: [[170, -152, 270], [890, -152, 270]], intro: [[.4, 'Álvaro', '¡Qué trono tan grande! ¿De quién será?'], [2.2, '82', '¡Del Rey Luchador! ¡Y viene muy enojado!']], win: '¡Venciste al Rey Luchador!' },
 };
