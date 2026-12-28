@@ -6,7 +6,7 @@
   "dev": "vite --port 5191 --host",
   "build": "vite build",
   "check": "tsc --noEmit",
-  "publicar": "tsc --noEmit && vite build --outDir docs --emptyOutDir"
+  "publicar": "node tools/publicar.mjs"
  },
  "devDependencies": {
   "@fontsource/luckiest-guy": "^6.0.0",
