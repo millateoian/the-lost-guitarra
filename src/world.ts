@@ -21,7 +21,7 @@ const ATK: Record<string, Atk> = {
   k: { n: 'k', total: .42, w: .11, on: .11, off: .25, dmg: 2, reach: 138, up: 180, wp: 'kickw', pose: 'kick', snd: 'whoosh' }, air: { n: 'air', total: .42, w: .04, on: .05, off: .38, dmg: 2, reach: 120, up: 170, wp: 'jump', pose: 'airkick', snd: 'whoosh' },
 };
 export class Player {
-  x = 150; y = 0; vx = 0; vy = 0; face = 1; on = true; hp = 5; maxHp = 5; meter = 0; inv = 0; st = 'norm'; t = 0; a: Atk | null = null; combo = 0; comboT = 0; seen = new Set<Target>(); pose = copy(POSES.idle); run = 0; coy = 0; cd = 0; sq = 0; drop = 0; airDash = true; flash = 0; ghosts: { x: number; y: number; f: number; p: Pose; t: number }[] = []; ctl = true; anim = 0; god = false; airA = true; fling = false; chill = 0; poison = 0; poisonT = 0; umb = false; umbK = 0; robo = false; /* 82 is the one who fights (level 14) */ net = 0; /* caught in a hunter's net */
+  x = 150; y = 0; vx = 0; vy = 0; face = 1; on = true; hp = 5; maxHp = 5; meter = 0; inv = 0; st = 'norm'; t = 0; a: Atk | null = null; combo = 0; comboT = 0; seen = new Set<Target>(); pose = copy(POSES.idle); run = 0; coy = 0; cd = 0; sq = 0; drop = 0; airDash = true; flash = 0; ghosts: { x: number; y: number; f: number; p: Pose; t: number }[] = []; ctl = true; anim = 0; god = false; airA = true; fling = false; chill = 0; poison = 0; poisonT = 0; umb = false; umbK = 0; robo = false; /* 82 is the one who fights (level 14) */ bombT = 0; kick = 0; net = 0; /* caught in a hunter's net */
   get crouch() { return this.on && I.st.y > .5 && this.st === 'norm' && this.ctl && Math.abs(I.st.x) < .5; }
   hurt(w: World, dir: number) {
     if (this.inv > 0 || this.st === 'super' || this.st === 'dead' || this.st === 'win' || !this.ctl || this.god) return false;
@@ -32,7 +32,7 @@ export class Player {
   /** green carrot: three hearts go one by one; picking up a heart cures him */
   sick(w: World) { this.poisonT = 2; if (this.god) { this.poison--; return; } if (this.hp <= 1) { this.inv = 0; if (this.hurt(w, 0)) this.poison = 0; else this.poisonT = .3; return; } this.poison--; this.hp--; this.flash = .15; sfx('hurt', .8, .8); for (let i = 0; i < 6; i++) w.fx.add({ x: this.x + rnd(-30, 30), y: this.y - rnd(20, 140), vx: 0, vy: -90, r: rnd(6, 13), d: .7, col: '#7fe04a' }); }
   update(w: World, dt: number) {
-    this.anim += dt; this.chill -= dt; if (this.net > 0) { this.net -= dt; if (this.ctl && (I.hit('punch') || I.hit('kick') || I.hit('jump') || I.hit('dash'))) { this.net -= .45; this.sq = .14; sfx('hit', .5, 1.7); } if (this.net <= 0) { w.fx.poof(this.x, this.y - 80, 60, '#e8cf94'); sfx('poof', .6, 1.4); } } const ice = this.chill > 0; this.t += ice && this.a ? dt * .5 : dt; if (this.poison > 0 && this.ctl && this.st !== 'dead' && (this.poisonT -= dt) <= 0) this.sick(w); this.inv -= dt; this.cd -= dt; this.comboT -= dt; this.flash -= dt; this.drop -= dt; this.sq *= Math.exp(-14 * dt); const ix = this.ctl ? I.st.x : 0, free = this.st === 'norm' && this.ctl && this.net <= 0; this.umb = w.umb && free && !this.a && I.held('umb'); this.umbK += ((this.umb ? 1 : 0) - this.umbK) * (1 - Math.exp(-22 * dt));
+    this.anim += dt; this.bombT -= dt; this.kick *= Math.exp(-12 * dt); this.chill -= dt; if (this.net > 0) { this.net -= dt; if (this.ctl && (I.hit('punch') || I.hit('kick') || I.hit('jump') || I.hit('dash'))) { this.net -= .45; this.sq = .14; sfx('hit', .5, 1.7); } if (this.net <= 0) { w.fx.poof(this.x, this.y - 80, 60, '#e8cf94'); sfx('poof', .6, 1.4); } } const ice = this.chill > 0; this.t += ice && this.a ? dt * .5 : dt; if (this.poison > 0 && this.ctl && this.st !== 'dead' && (this.poisonT -= dt) <= 0) this.sick(w); this.inv -= dt; this.cd -= dt; this.comboT -= dt; this.flash -= dt; this.drop -= dt; this.sq *= Math.exp(-14 * dt); const ix = this.ctl ? I.st.x : 0, free = this.st === 'norm' && this.ctl && this.net <= 0; this.umb = w.umb && free && !this.a && I.held('umb'); this.umbK += ((this.umb ? 1 : 0) - this.umbK) * (1 - Math.exp(-22 * dt));
     this.coy = this.on ? .1 : this.coy - dt; if (this.on) { this.airDash = true; this.airA = true; }
     if (free) {
       if (I.hit('super') && this.meter >= 5) { this.meter = 0; this.st = 'super'; this.t = 0; this.seen.clear(); this.vy = 0; this.vx = this.face * 1150; this.a = null; sfx('super'); w.impact(.18, 10); }
@@ -43,11 +43,11 @@ export class Player {
       const ready = !this.a || this.t > this.a.total - .02;
       if (ready) {
         if (this.a) { this.a = null; }
-        const pu = I.hit('punch') || (I.held('punch') && this.comboT > 0), ki = I.hit('kick');
+        const pu = I.hit('punch') || (I.held('punch') && this.comboT > 0), ki = I.hit('kick') && !(this.robo && this.bombT > 0);
         if ((pu || ki) && st4(this) && !this.umb) {
           if (ix) this.face = Math.sign(ix); this.seen.clear(); this.t = 0;
           if (!this.on) { this.a = ATK.air; this.airA = false; } else if (ki) { this.a = ATK.k; this.combo = 0; } else { this.combo = this.comboT > 0 ? this.combo % 3 + 1 : 1; this.a = ATK['p' + this.combo]; }
-          this.comboT = this.a.total + .28; sfx(this.a.snd, .8); if (this.on) this.vx = this.face * (this.a.n === 'k' ? 260 : 210); if (this.a.n === 'p3') { this.vy = -300; this.on = false; }
+          this.comboT = this.a.total + .28; sfx(this.a.snd, .8); if (this.robo) this.fire(w, ki); else if (this.on) this.vx = this.face * (this.a.n === 'k' ? 260 : 210); if (this.a.n === 'p3' && !this.robo) { this.vy = -300; this.on = false; }
         }
       }
     }
@@ -74,18 +74,20 @@ export class Player {
     if (this.umb) { tg = copy(tg); tg.fh = [165, -610]; tg.fe = [188, -470]; }
     this.pose = ease(this.pose, tg, r, dt);
   }
+  /** 82's weapons (Alvaro's idea): a laser out of his eye and bombs shaped like hearts */
+  fire(w: World, bomb: boolean) { this.airA = true; this.kick = 1; const x = this.x + this.face * 34, y = this.y - 96; if (bomb) { this.bombT = .8; w.shots.push(new HeartBomb(x, y - 20, this.face * 560 + this.vx * .4, -430)); sfx('spit', 1, 1.5); } else { const big = this.a!.n === 'p3'; w.shots.push(new Laser(x, y, this.face, big)); sfx('laser', big ? .7 : .4, big ? 1.2 : 1.7); } w.fx.hit(x, y); }
   strike(w: World, dmg: number, reach: number, up: number, launch: boolean, back = 0) {
-    if (this.robo && this.st !== 'super') reach *= 1.75; // the ray of his eye
+    if (this.robo && this.st !== 'super') return; // he shoots instead
     const x0 = this.face > 0 ? this.x - back : this.x - reach, x1 = this.face > 0 ? this.x + reach : this.x + back, y0 = this.y - up, y1 = this.y - 8;
     for (const e of w.targets) if (e.alive && !this.seen.has(e) && e.x + e.w / 2 > x0 && e.x - e.w / 2 < x1 && e.y > y0 && e.y - e.h < y1) {
       this.seen.add(e); const hx = clamp(this.x + this.face * reach * .8, e.x - e.w * .4, e.x + e.w * .4), hy = clamp(this.y - (launch ? 150 : 100), e.y - e.h * .9, e.y - e.h * .15);
       if (e.hit(dmg, this.face, launch, w, hx, hy)) { const big = dmg > 1; w.fx.hit(hx, hy, big); w.impact(big ? .09 : .055, big ? 9 : 4); sfx(big ? 'bighit' : 'hit'); if (this.st !== 'super') this.meter = Math.min(5, this.meter + dmg * .16); if (this.a?.n === 'air') { this.vy = Math.min(this.vy, -430); } }
     }
   }
-  /** 82 fights himself: a blue ray out of his eye instead of fists */
-  drawRobo(c: Ctx) { const dead = this.st === 'dead', b = dead && this.on ? 0 : Math.sin(this.anim * 5) * 6, hot = !!this.a && this.t > this.a.on - .03 && this.t < this.a.off + .04, y = this.y - (dead ? this.on ? 40 : 80 : 96) + b; for (const g of this.ghosts) { c.save(); c.globalAlpha = g.t * 2; c.translate(g.x, g.y - 96); c.scale(.24, .24); mid(c, 'r_mad'); c.restore(); }
-    if (hot) { const L = this.a!.reach * 1.75, k = this.a!.dmg > 1 ? 1.6 : 1, y1 = y + (this.a!.launch ? -70 : 0); c.lineCap = 'round'; for (const [l, q] of [[30, INK], [21, '#1fa8ff'], [9, '#fff']] as [number, string][]) { c.strokeStyle = q; c.lineWidth = l * k * .8 + Math.sin(this.anim * 90) * 2; c.beginPath(); c.moveTo(this.x + this.face * 10, y); c.lineTo(this.x + this.face * L, y1); c.stroke(); } star(c, this.x + this.face * L, y1, 24 * k, 8, this.anim * 20, '#aee6ff', .5, 5); }
-    c.save(); c.translate(this.x, y); if (this.inv > 0 && this.st === 'norm' && Math.floor(this.inv * 16) % 2) c.globalAlpha = .45; if (this.st === 'super') { star(c, 0, 0, 120 + Math.sin(this.t * 50) * 14, 12, this.t * 14, '#1fa8ff', .6, 7); c.rotate(this.t * 26 * this.face); } else c.rotate(dead ? (this.on ? 1.4 : this.t * 5) : this.st === 'hurt' ? -this.t * 9 * this.face : clamp(this.vx / 1500, -.3, .3) + (hot ? -.12 * this.face : 0)); const k = .235 * (1 + this.sq * .6); c.scale(k, k); tinted(c, '#fff', this.flash > 0 ? .8 : 0, 420, q => mid(q, dead ? 'r_calm' : this.st === 'win' ? 'r_happy' : this.a || this.st !== 'norm' ? 'r_mad' : 'r_ok')); c.restore(); }
+  /** 82 fights himself: he floats and shoots instead of using fists */
+  drawRobo(c: Ctx) { const dead = this.st === 'dead', b = dead && this.on ? 0 : Math.sin(this.anim * 5) * 6, hot = this.kick > .15, y = this.y - (dead ? this.on ? 40 : 80 : 96) + b; for (const g of this.ghosts) { c.save(); c.globalAlpha = g.t * 2; c.translate(g.x, g.y - 96); c.scale(.24, .24); mid(c, 'r_mad'); c.restore(); }
+    if (hot && !dead) star(c, this.x + this.face * 46, y, 34 * this.kick + 8, 8, this.anim * 20, '#aee6ff', .5, 5);
+    c.save(); c.translate(this.x - this.face * this.kick * 12, y); if (this.inv > 0 && this.st === 'norm' && Math.floor(this.inv * 16) % 2) c.globalAlpha = .45; if (this.st === 'super') { star(c, 0, 0, 120 + Math.sin(this.t * 50) * 14, 12, this.t * 14, '#1fa8ff', .6, 7); c.rotate(this.t * 26 * this.face); } else c.rotate(dead ? (this.on ? 1.4 : this.t * 5) : this.st === 'hurt' ? -this.t * 9 * this.face : clamp(this.vx / 1500, -.3, .3) + (hot ? -.12 * this.face : 0)); const k = .235 * (1 + this.sq * .6); c.scale(k, k); tinted(c, '#fff', this.flash > 0 ? .8 : 0, 420, q => mid(q, dead ? 'r_calm' : this.st === 'win' ? 'r_happy' : this.a || this.st !== 'norm' ? 'r_mad' : 'r_ok')); c.restore(); }
   draw(c: Ctx) {
     if (this.robo) return this.drawRobo(c); const S = .235;
     for (const g of this.ghosts) { c.save(); c.globalAlpha = g.t * 2; c.translate(g.x, g.y); c.scale(S * g.f, S); drawRig(c, ALVARO, g.p); c.restore(); }
@@ -146,6 +148,8 @@ export class Item {
     const p = w.p; if (Math.abs(p.x - this.x) < 46 && this.y > p.y - 190 && this.y < p.y + 20 && p.st !== 'dead') { this.gone = true; if (this.k === 'heart') { p.hp = Math.min(p.maxHp, p.hp + 1); p.poison = 0; sfx('heart'); w.fx.add({ k: 'word', x: this.x, y: this.y - 40, vy: -60, d: .7, r: 34, s: '+1', col: '#ff7a7a' }); } else { w.picks++; p.meter = Math.min(5, p.meter + .2); sfx('ui', .8, 1.6); } for (let i = 0; i < 5; i++) w.fx.add({ k: 'line', x: this.x, y: this.y, vx: rnd(-300, 300), vy: rnd(-300, 300), d: .2, r: 6, col: '#fff3b0' }); } }
   draw(c: Ctx) { const y = this.y + Math.sin(this.t * 4) * 5; if (this.k === 'heart') { heart(c, this.x, y - 6, 1.7 + Math.sin(this.t * 6) * .1, true); } else pua(c, this.x, y, 1.15, this.t * 3); }
 }
+/** what 82 shoots hits enemies, never the player */
+const struck = (w: World, x: number, y: number, rx: number, ry: number) => w.targets.filter(e => e.alive && Math.abs(e.x - x) < rx + e.w / 2 && y + ry > e.y - e.h && y - ry < e.y);
 export class Shot { t = 0; gone = false; constructor(public k: string, public x: number, public y: number, public vx: number, public vy: number) { }
   update(w: World, dt: number) { this.t += dt; const p = w.p, near = (r: number, yy = this.y) => Math.abs(p.x - this.x) < r + 20 && yy + r > p.y - (p.crouch ? 90 : 145) && yy - r < p.y;
     if (this.k === 'glob') { this.vy += 1150 * dt; const y0 = this.y; this.x += this.vx * dt; this.y += this.vy * dt; if (Math.random() < .4) w.fx.add({ k: 'drop', x: this.x, y: this.y, vy: 20, g: 600, r: 6, d: .35, col: '#8dff3a' }); if (near(22)) { if (p.hurt(w, Math.sign(this.vx) || 1)) this.pop(w); } const f = this.vy > 0 ? w.floorAt(this.x, y0 + 14, this.y + 14) : null; if (f !== null) { this.pop(w); w.fx.add({ k: 'puddle', x: this.x, y: f + 3, r: 46, d: .9, col: '#8dff3a' }); } if (this.y > 20) this.pop(w); }
@@ -160,6 +164,16 @@ export class Shot { t = 0; gone = false; constructor(public k: string, public x:
     else { star(c, this.x, -26 - Math.sin(this.t * 14) * 6, 20, 3, -Math.PI / 2, '#ffd83a', .55, 5); txt(c, '!', this.x, -26 - Math.sin(this.t * 14) * 6, 20, INK, 'center', 0); } }
 }
 /** Alvaro's robot friend: follows him and gives tips */
+export class Laser extends Shot { constructor(x: number, y: number, public dir: number, public big: boolean) { super('mine', x, y, dir * 1350, 0); }
+  update(w: World, dt: number) { this.t += dt; this.x += this.vx * dt; const e = struck(w, this.x, this.y, 30, this.big ? 34 : 18)[0]; if (e && e.hit(this.big ? 2.2 : 1.1, this.dir, this.big, w, this.x, this.y)) { this.gone = true; w.fx.hit(e.x - this.dir * e.w * .3, this.y, this.big); w.impact(.03, this.big ? 7 : 3); sfx(this.big ? 'bighit' : 'hit', .7, 1.3); w.p.meter = Math.min(5, w.p.meter + (this.big ? .24 : .13)); } if (this.t > .75 || this.x < w.left - 80 || this.x > w.right + 80) this.gone = true; }
+  draw(c: Ctx) { const L = this.big ? 130 : 86, k = this.big ? 1.6 : 1; c.lineCap = 'round'; for (const [l, q] of [[24, INK], [15, '#1fa8ff'], [6, '#fff']] as [number, string][]) { c.strokeStyle = q; c.lineWidth = l * k; c.beginPath(); c.moveTo(this.x - this.dir * L / 2, this.y); c.lineTo(this.x + this.dir * L / 2, this.y); c.stroke(); } } }
+export class HeartBomb extends Shot { constructor(x: number, y: number, vx: number, vy: number) { super('mine', x, y, vx, vy); }
+  update(w: World, dt: number) { this.t += dt; this.vy += 1350 * dt; const y0 = this.y; this.x += this.vx * dt; this.y += this.vy * dt; if (Math.random() < .5) w.fx.add({ k: 'line', x: this.x, y: this.y - 30, vx: rnd(-120, 120), vy: rnd(-200, -40), d: .2, r: 5, col: '#ffd83a' }); const f = this.vy > 0 ? w.floorAt(this.x, y0 + 24, this.y + 24) : null; if (struck(w, this.x, this.y, 20, 22).length || f !== null || this.t > 2) this.boom(w); }
+  boom(w: World) { this.gone = true; for (const e of struck(w, this.x, this.y, 120, 130)) if (e.hit(4.4, Math.sign(e.x - this.x) || 1, true, w, e.x, e.y - 80)) { w.fx.hit(e.x, e.y - 90, true); w.p.meter = Math.min(5, w.p.meter + .45); } w.shots.push(new HeartBoom(this.x, this.y)); w.impact(.05, 14); sfx('bighit', 1, .8); sfx('heart', .7, 1.2); }
+  draw(c: Ctx) { c.save(); c.translate(this.x, this.y); c.rotate(this.t * 6 * (Math.sign(this.vx) || 1)); c.strokeStyle = INK; c.lineWidth = 6; c.lineCap = 'round'; c.beginPath(); c.moveTo(0, -16); c.quadraticCurveTo(6, -36, 18, -34); c.stroke(); star(c, 20, -36, 11 + Math.sin(this.t * 50) * 4, 6, this.t * 9, '#ffd83a', .45, 3); heart(c, 0, 0, 2, true); c.restore(); } }
+class HeartBoom extends Shot { constructor(x: number, y: number) { super('mine', x, y, 0, 0); }
+  update(_w: World, dt: number) { this.t += dt; if (this.t > .5) this.gone = true; }
+  draw(c: Ctx) { const u = this.t / .5, r = 40 + 110 * Math.sqrt(u); c.save(); c.globalAlpha = 1 - u * u; star(c, this.x, this.y, r, 12, u, '#ff9ac0', .66, 6); heart(c, this.x, this.y, 2 + 3.6 * Math.sqrt(u), true); for (let i = 0; i < 9; i++) { const a = i * .698; heart(c, this.x + Math.cos(a) * r * 1.25, this.y + Math.sin(a) * r * 1.1 + u * u * 40, 1.1 * (1 - u * .4), true); } c.restore(); } }
 export class Robot { x = 0; y = -200; t = 0; mood = 'r_ok'; say = ''; st = 0; q: [string, string][] = [];
   tell(s: string, mood = 'r_happy') { this.q.push([s, mood]); if (this.q.length > 2) this.q.shift(); }
   update(w: World, dt: number) { this.t += dt; this.st -= dt; const p = w.p; const tx = p.x - p.face * 105, ty = p.y - 205 + Math.sin(this.t * 2.6) * 12; this.x += (tx - this.x) * (1 - Math.exp(-3.4 * dt)); this.y += (ty - this.y) * (1 - Math.exp(-3.8 * dt)); if (this.st <= 0) { if (this.q.length) { const [s, m] = this.q.shift()!; this.say = s; this.mood = m; this.st = 2 + s.length * .055; sfx('talk'); } else { this.say = ''; this.mood = p.st === 'hurt' ? 'r_mad' : p.st === 'dead' ? 'r_calm' : p.hp <= 1 ? 'r_mad' : 'r_ok'; } } else if (Math.random() < .12 && this.st > 1.6) sfx('talk', .5); }

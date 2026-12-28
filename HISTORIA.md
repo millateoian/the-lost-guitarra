@@ -21,6 +21,7 @@ Un plataformero 2D estilo Cuphead, moderno y a color, con los dibujos de Álvaro
 13. **Nivel 9:** en el basurero cae lluvia ácida y hay que usar un paraguas. **Nivel 10:** el Gordote.
 14. **Nivel 11 (28 de diciembre):** la misión es detener una bomba en el banco; hay que llegar al final para desactivarla. **Nivel 12:** el Rey Luchador (el de la capucha, la corona y el bastón), que lanza Luchadores y llama a más Luchadores.
 15. **Nivel 13 (28 de diciembre):** salvar a un gorila de la jungla, porque los Luchadores lo quieren cazar por diversión. **Nivel 14:** el villano de los tres ojos pregunta si confías en él. Si dices que no, peleas con él. Si dices que sí, te pide abrirte la frente, los tres ojos entran y Álvaro se vuelve el villano; entonces juegas con 82, le ganas a Álvaro, salen los tres ojos y todo vuelve a la normalidad.
+16. **Álvaro Malo y 82 (28 de diciembre):** pidió una imagen de Álvaro sonriendo con los tres ojos y con sangre en los ojos (`art/posters/alvaro_malo.png`, hecha con sus dibujos), y que 82 lance láser y bombas de corazones.
 
 Las redes, los sombreros y que el gorila pelee contigo son invención nuestra, y también los ataques del 14. El reloj y los tres cables del nivel 11 son invención nuestra, igual que devolverle al Rey los Luchadores a golpes. El oso, los niveles 7, 9 y 10, y los fondos y la música son invención nuestra alrededor de sus personajes; el resto es su historia.
 

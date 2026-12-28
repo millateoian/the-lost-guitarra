@@ -206,6 +206,7 @@ def EYES():
     out('o_t1',a,poly([(550,836),(660,836),(690,930),(740,920),(757,858),(770,852),(774,882),(740,990),(550,990)])); out('o_t2',a,poly([(1044,874),(1048,852),(1056,858),(1070,920),(1110,950),(1100,880),(1140,850),(1180,860),(1180,995),(1080,990),(1040,900)]))
     b=poly([(1380,760),(1610,760),(1610,1000),(1380,1000)]); l,_=ndi.label((al>0)&(b>0)); k=l[880-Y0,1450-X0] or l[880-Y0,1494-X0]; save('o_ball',Image.fromarray(np.dstack([a,np.where(ndi.binary_fill_holes(l==k),255,0)]).astype(np.uint8)),X0,Y0,.6)
 def LAIR():
+    bgsave('malo',Image.open('art/posters/alvaro_malo.png').convert('RGB'),900,84)
     i=Image.open(G+'lair.jpg').convert('RGB'); bgsave('lair',i.crop((int(i.width*.03),int(i.height*.05),int(i.width*.97),int(i.height*.9))),860,82)
     i=Image.open(G+'laground.jpg').convert('RGB'); bgsave('laground',i.crop((int(i.width*.02),int(i.height*.1),int(i.width*.98),int(i.height*.97))),240)
 if not os.environ.get('ONLY') or os.environ.get('ONLY')=='eyes': EYES()
