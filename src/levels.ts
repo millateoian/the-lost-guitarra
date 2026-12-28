@@ -56,12 +56,12 @@ WALKS[16] = { name: 'Una casa para el ingeniero', bg: 'site', ground: 'siground'
     props: [['h_crate', 330, .5], ['h_bags', 860, .52], ['h_mixer', 1960, .46], ['h_crate', 2270, .5, true]],
     ledges: [['h_plank', 440, -272, 330], ['h_plank', 2360, -272, 340]], brawls: [], loose: [], heart: [2590, -330],
     tips: [[0, 'r_happy', '¡Hay que ayudar al ingeniero a construir su casa!'], [171, 'r_ok', '¡Sigue la flecha! Primero, trae la madera.']] };
-WALKS[18] = { name: 'El hombre lobo', bg: 'moonwood', ground: 'wground', dust: 'rgba(120,150,255,.1)', icon: 'l_head', foes: 'enemigos',
-    props: [['f_stump', 590, .44], ['f_logs', 1060, .47], ['f_stump', 2090, .45, true], ['f_logs', 2580, .47], ['f_rock', 3280, .46, true], ['f_stump', 3590, .45], ['f_logs', 4280, .47], ['f_rock', 4470, .5], ['f_stump', 5090, .44], ['f_logs', 5740, .47]],
-    ledges: [['f_log', 1220, -275, 330], ['f_log', 2280, -275, 340], ['f_log', 2860, -262, 320], ['f_log', 3820, -280, 370], ['f_log', 4640, -290, 330], ['f_log', 5330, -265, 340]],
-    brawls: [{ x: 900, n: 4, max: 2, kinds: ['wolf'] }, { x: 2350, n: 8, max: 4, kinds: ['norm', 'fast', 'wolf'] }, { x: 3950, n: 9, max: 5, kinds: ['norm', 'fast', 'wolf'], last: 'big' }, { x: 5500, n: 12, max: 5, kinds: ['norm', 'fast', 'wolf', 'big'], last: 'big' }],
-    loose: [[2950, 3200, 'fast'], [3250, 3500, 'norm'], [4550, 4800, 'wolf'], [4850, 5100, 'fast']], heart: [4000, -335],
-    tips: [[0, 'r_mad', '¡Hay que cruzar el bosque para seguir a Fabrizio!'], [560, 'r_mad', '¿Oíste ese aullido? ¡Son lobos! ¡Pégales cuando saltan!'], [4600, 'r_happy', '¡Eres un hombre lobo, pero sigues siendo mi amigo!']] };
+WALKS[18] = { name: 'Apocalipsis zombi', bg: 'zcity', ground: 'zground', dust: 'rgba(200,255,190,.1)', icon: 'zl_head', foes: 'zombis',
+    props: [['trashcan', 600, .42], ['dumpster', 1010, .46], ['crates2', 2080, .43], ['dumpster', 2560, .46, true], ['trashcan', 3290, .42], ['crates2', 3560, .43], ['dumpster', 4280, .46], ['trashcan', 5130, .42], ['crates2', 5740, .43]],
+    ledges: [['plank', 1230, -270, 340], ['plank', 2260, -270, 340], ['plank', 2850, -262, 330], ['plank', 3810, -278, 370], ['plank', 4620, -285, 330], ['plank', 5310, -262, 340]],
+    brawls: [{ x: 900, n: 6, max: 3, kinds: ['norm', 'norm', 'fast'] }, { x: 2350, n: 9, max: 4, kinds: ['norm', 'norm', 'fast'] }, { x: 3950, n: 10, max: 5, kinds: ['norm', 'norm', 'fast'], last: 'big' }, { x: 5300, n: 11, max: 5, kinds: ['norm', 'fast'], last: 'big' }],
+    loose: [[2950, 3200, 'norm'], [3250, 3500, 'fast'], [4550, 4800, 'norm'], [4850, 5050, 'norm']], heart: [4000, -335],
+    tips: [[0, 'r_mad', '¡Aquí todos son zombis! ¡No dejes que te muerdan!'], [560, 'r_ok', 'Son lentos, pero salen del suelo. ¡Cuidado!'], [2900, 'r_ok', '¡Aguanta, Álvaro! ¡Te voy a encontrar!'], [4600, 'r_ok', '¡Oigo sus gruñidos! ¡Está cerca!']] };
 export const NAMES: Record<number, string> = { 2: 'EL PEJELAGARTO', 4: 'EL GUARDIÁN CONEJO', 8: 'EL ESPÍRITU DE LA ARENA', 10: 'EL GORDOTE RADIACTIVO', 12: 'EL REY LUCHADOR', 14: 'LOS TRES OJOS', 114: 'ÁLVARO MALO', 17: 'EL PAYASO YINGIM' };
 export const ARENA: Record<number, { bg: string; ground: string; ledge: string; at: [number, number, number][]; intro: [number, string, string][]; win: string }> = {
   8: { bg: 'temple', ground: 'dground', ledge: 'd_slab', at: [[150, -150, 260], [920, -150, 260]], intro: [[.5, '82', 'Qué templo tan silencioso… No me gusta nada.']], win: '¡Salvaste a 82!' },

@@ -1,5 +1,5 @@
 import { mesh, safari } from './hunt'; import { umbrella } from './rain'; import { Ctx, part, tinted, size, mid, box } from './assets';
-import { ALVARO, WOLFMAN, LUCHA, COP, POSES, LPOSES, Pose, lerpPose, copy, runPose, drawRig } from './rig';
+import { ALVARO, LUCHA, COP, POSES, LPOSES, Pose, lerpPose, copy, runPose, drawRig } from './rig';
 import { Fx, rnd, clamp, pick, star, pua, heart, txt, INK } from './fx';
 import * as I from './input'; import { sfx } from './audio';
 export const hook = {} as { net: (x: number, y: number, tx: number) => Shot }; // set by jungle.ts, which needs this file first
@@ -21,7 +21,7 @@ const ATK: Record<string, Atk> = {
   k: { n: 'k', total: .42, w: .11, on: .11, off: .25, dmg: 2, reach: 138, up: 180, wp: 'kickw', pose: 'kick', snd: 'whoosh' }, air: { n: 'air', total: .42, w: .04, on: .05, off: .38, dmg: 2, reach: 120, up: 170, wp: 'jump', pose: 'airkick', snd: 'whoosh' },
 };
 export class Player {
-  x = 150; y = 0; vx = 0; vy = 0; face = 1; on = true; hp = 5; maxHp = 5; meter = 0; inv = 0; st = 'norm'; t = 0; a: Atk | null = null; combo = 0; comboT = 0; seen = new Set<Target>(); pose = copy(POSES.idle); run = 0; coy = 0; cd = 0; sq = 0; drop = 0; airDash = true; flash = 0; ghosts: { x: number; y: number; f: number; p: Pose; t: number }[] = []; ctl = true; anim = 0; god = false; airA = true; fling = false; chill = 0; poison = 0; poisonT = 0; umb = false; umbK = 0; robo = false; /* 82 is the one who fights (level 14) */ bombT = 0; kick = 0; net = 0; /* caught in a hunter's net */ wolf = false; /* bitten: a strong werewolf (level 18) */
+  x = 150; y = 0; vx = 0; vy = 0; face = 1; on = true; hp = 5; maxHp = 5; meter = 0; inv = 0; st = 'norm'; t = 0; a: Atk | null = null; combo = 0; comboT = 0; seen = new Set<Target>(); pose = copy(POSES.idle); run = 0; coy = 0; cd = 0; sq = 0; drop = 0; airDash = true; flash = 0; ghosts: { x: number; y: number; f: number; p: Pose; t: number }[] = []; ctl = true; anim = 0; god = false; airA = true; fling = false; chill = 0; poison = 0; poisonT = 0; umb = false; umbK = 0; robo = false; /* 82 is the one who fights (level 14) */ bombT = 0; kick = 0; net = 0; /* caught in a hunter's net */
   get crouch() { return this.on && I.st.y > .5 && this.st === 'norm' && this.ctl && Math.abs(I.st.x) < .5; }
   hurt(w: World, dir: number) {
     if (this.inv > 0 || this.st === 'super' || this.st === 'dead' || this.st === 'win' || !this.ctl || this.god) return false;
@@ -51,8 +51,8 @@ export class Player {
         }
       }
     }
-    if (this.a && this.t > this.a.on && this.t < this.a.off) this.strike(w, this.a.dmg * (this.wolf ? 1.7 : 1), this.a.reach + (this.wolf ? 22 : 0), this.a.up, !!this.a.launch);
-    const max = this.chill > 0 ? 145 : this.umb ? 250 : this.wolf ? 405 : 335; if (this.net > 0 && this.on) this.vx *= Math.exp(-14 * dt);
+    if (this.a && this.t > this.a.on && this.t < this.a.off) this.strike(w, this.a.dmg, this.a.reach, this.a.up, !!this.a.launch);
+    const max = this.chill > 0 ? 145 : this.umb ? 250 : 335; if (this.net > 0 && this.on) this.vx *= Math.exp(-14 * dt);
     if (free) { const tgt = this.crouch ? 0 : ix * max * (this.a && this.on ? .28 : 1); this.vx += (tgt - this.vx) * (1 - Math.exp(-(this.on ? 16 : 8) * dt)); if (ix && !this.a) this.face = Math.sign(ix); }
     else if (this.st === 'dash') { if (Math.floor(this.t * 40) !== Math.floor((this.t - dt) * 40)) this.ghosts.push({ x: this.x, y: this.y, f: this.face, p: this.pose, t: .2 }); if (this.t > .22) { this.st = 'norm'; this.cd = .32; this.vx *= .45; } }
     else if (this.st === 'super') { this.strike(w, 8, 150, 210, true, 60); w.fx.shake = Math.max(w.fx.shake, 5); if (Math.random() < .6) w.fx.add({ k: 'line', x: this.x - this.face * 60, y: this.y - rnd(20, 170), vx: -this.face * 700, vy: 0, d: .25, r: 8, col: '#ff5555' }); if (this.t > .75 || (this.t > .3 && this.x <= w.left + 40) || (this.t > .3 && this.x >= w.right - 40)) { this.st = 'norm'; this.inv = .9; this.vx *= .2; this.vy = -260; } }
@@ -89,14 +89,14 @@ export class Player {
     if (hot && !dead) star(c, this.x + this.face * 46, y, 34 * this.kick + 8, 8, this.anim * 20, '#aee6ff', .5, 5);
     c.save(); c.translate(this.x - this.face * this.kick * 12, y); if (this.inv > 0 && this.st === 'norm' && Math.floor(this.inv * 16) % 2) c.globalAlpha = .45; if (this.st === 'super') { star(c, 0, 0, 120 + Math.sin(this.t * 50) * 14, 12, this.t * 14, '#1fa8ff', .6, 7); c.rotate(this.t * 26 * this.face); } else c.rotate(dead ? (this.on ? 1.4 : this.t * 5) : this.st === 'hurt' ? -this.t * 9 * this.face : clamp(this.vx / 1500, -.3, .3) + (hot ? -.12 * this.face : 0)); const k = .235 * (1 + this.sq * .6); c.scale(k, k); tinted(c, '#fff', this.flash > 0 ? .8 : 0, 420, q => mid(q, dead ? 'r_calm' : this.st === 'win' ? 'r_happy' : this.a || this.st !== 'norm' ? 'r_mad' : 'r_ok')); c.restore(); }
   draw(c: Ctx) {
-    if (this.robo) return this.drawRobo(c); const S = this.wolf ? .262 : .235, A = this.wolf ? WOLFMAN : ALVARO, n = this.wolf ? 'w' : 'a';
-    for (const g of this.ghosts) { c.save(); c.globalAlpha = g.t * 2; c.translate(g.x, g.y); c.scale(S * g.f, S); drawRig(c, A, g.p); c.restore(); }
+    if (this.robo) return this.drawRobo(c); const S = .235;
+    for (const g of this.ghosts) { c.save(); c.globalAlpha = g.t * 2; c.translate(g.x, g.y); c.scale(S * g.f, S); drawRig(c, ALVARO, g.p); c.restore(); }
     c.save(); c.translate(this.x, this.y); c.scale(this.face, 1); if (this.inv > 0 && this.st === 'norm' && Math.floor(this.inv * 16) % 2) c.globalAlpha = .45;
-    if (this.st === 'super') { c.translate(0, -88 + Math.sin(this.t * 60) * 3); const k = .28, pu = 1 + Math.sin(this.t * 45) * .05; c.save(); c.scale(k * pu * 1.08, k * pu); c.globalAlpha = .5; mid(c, 'aura'); c.restore(); c.scale(k, k); c.translate(70, 10); mid(c, n + '_super'); }
-    else if (this.st === 'hurt') { c.translate(0, -88); c.rotate(-this.t * .5); c.scale(S, S); tinted(c, '#fff', this.flash > 0 ? .8 : 0, 680, q => { q.save(); q.translate(0, 0); mid(q, n + '_hurt'); q.restore(); }); }
-    else if (this.st === 'dead') { if (this.on) { c.translate(0, -38); c.scale(S * 1.05, S * 1.05); mid(c, n + '_ko'); c.translate(130, -190); for (let i = 0; i < 3; i++) { const a = this.t * 5 + i * 2.1; star(c, Math.cos(a) * 150, Math.sin(a) * 40, 34, 5, a, '#ffd83a', .45, 12); } } else { c.translate(0, -88); c.rotate(-this.t * 4); c.scale(S, S); mid(c, n + '_hurt'); } }
-    else if (this.st === 'win') { const b = Math.abs(Math.sin(this.t * 7)); c.translate(0, -90 - b * 26); c.scale(S, S * (1 + b * .05)); mid(c, n + '_win'); }
-    else { c.scale(S * (1 + this.sq), S * (1 - this.sq)); tinted(c, this.flash > 0 ? '#fff' : this.chill > 0 ? '#7fe0ff' : '#6ad43a', this.flash > 0 ? .8 : this.chill > 0 ? .5 : this.poison > 0 ? .3 + Math.sin(this.anim * 9) * .15 : 0, 640, q => drawRig(q, A, this.pose, Math.floor(this.anim * 12))); if (this.umbK > .12) { c.translate(this.pose.fh[0], this.pose.fh[1]); c.rotate(-.2); umbrella(c, this.umbK); } }
+    if (this.st === 'super') { c.translate(0, -88 + Math.sin(this.t * 60) * 3); const k = .28, pu = 1 + Math.sin(this.t * 45) * .05; c.save(); c.scale(k * pu * 1.08, k * pu); c.globalAlpha = .5; mid(c, 'aura'); c.restore(); c.scale(k, k); c.translate(70, 10); mid(c, 'a_super'); }
+    else if (this.st === 'hurt') { c.translate(0, -88); c.rotate(-this.t * .5); c.scale(S, S); tinted(c, '#fff', this.flash > 0 ? .8 : 0, 680, q => { q.save(); q.translate(0, 0); mid(q, 'a_hurt'); q.restore(); }); }
+    else if (this.st === 'dead') { if (this.on) { c.translate(0, -38); c.scale(S * 1.05, S * 1.05); mid(c, 'a_ko'); c.translate(130, -190); for (let i = 0; i < 3; i++) { const a = this.t * 5 + i * 2.1; star(c, Math.cos(a) * 150, Math.sin(a) * 40, 34, 5, a, '#ffd83a', .45, 12); } } else { c.translate(0, -88); c.rotate(-this.t * 4); c.scale(S, S); mid(c, 'a_hurt'); } }
+    else if (this.st === 'win') { const b = Math.abs(Math.sin(this.t * 7)); c.translate(0, -90 - b * 26); c.scale(S, S * (1 + b * .05)); mid(c, 'a_win'); }
+    else { c.scale(S * (1 + this.sq), S * (1 - this.sq)); tinted(c, this.flash > 0 ? '#fff' : this.chill > 0 ? '#7fe0ff' : '#6ad43a', this.flash > 0 ? .8 : this.chill > 0 ? .5 : this.poison > 0 ? .3 + Math.sin(this.anim * 9) * .15 : 0, 640, q => drawRig(q, ALVARO, this.pose, Math.floor(this.anim * 12))); if (this.umbK > .12) { c.translate(this.pose.fh[0], this.pose.fh[1]); c.rotate(-.2); umbrella(c, this.umbK); } }
     c.restore(); if (this.net > 0) { c.save(); c.translate(this.x + Math.sin(this.anim * 30) * 2, this.y - 80); mesh(c, 74); c.restore(); } if (this.chill > 0) for (let i = 0; i < 5; i++) { const a = this.anim * 1.4 + i * 1.257; star(c, this.x + Math.cos(a) * 46, this.y - 82 + Math.sin(a * 1.7) * 62, 13, 6, a, '#aef0ff', .35, 4); } if (this.poison > 0) for (let i = 0; i < 4; i++) { const u = (this.anim * .9 + i / 4) % 1; c.fillStyle = '#7fe04a'; c.strokeStyle = INK; c.lineWidth = 3; c.beginPath(); c.arc(this.x - 30 + i * 20, this.y - 60 - u * 100, 8 * (1 - u) + 2, 0, 7); c.stroke(); c.fill(); }
   }
 }

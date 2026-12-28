@@ -1,0 +1,42 @@
+// Level 18 (Alvaro's idea): the zombie apocalypse. A zombie bites Alvaro, he turns into a horrible one (one eye gone, melted mouth) and it is 82's turn to play.
+import { Ctx, mid, box } from './assets'; import { World, Luchador, Shot } from './world'; import { rnd, clamp, star, txt, INK } from './fx'; import { sfx } from './audio';
+import { drawRig, copy, Pose, POSES, LPOSES, ALVARO, ZOMBI, ZLUCHA } from './rig';
+/** arms stretched to the front, the head hanging to one side */
+const grab = (P: Pose, t: number, k = 1): Pose => { const o = copy(P), n = o.n; o.fh = [n[0] + 225 * k, n[1] + 52 + Math.sin(t * 3) * 16]; o.fe = [n[0] + 120 * k, n[1] + 66]; o.bh = [n[0] + 178 * k, n[1] + 92 + Math.sin(t * 3 + 1.4) * 16]; o.be = [n[0] + 70 * k, n[1] + 92]; o.h += Math.sin(t * 2.1) * 9; o.n[0] += Math.sin(t * 2.6) * 7; return o; };
+export class Zombi extends Luchador {
+  rise: number; constructor(x: number, y: number, kind: string, up = false) { super(x, y, kind); this.rise = up ? 1.1 : 0; this.hp = kind === 'big' ? 9 : 3; this.speed = kind === 'big' ? 85 : kind === 'fast' ? 215 : rnd(90, 125); if (up) this.st = 'walk'; }
+  update(w: World, dt: number) { if (this.rise > 0 && this.alive) { if (this.rise === 1.1) sfx('stomp', .5, .6); this.rise -= dt; this.anim += dt; this.flash -= dt; if (Math.random() < .4) w.fx.dust(this.x + rnd(-30, 30), 0, 1, '#7a6a5a'); return; } super.update(w, dt); }
+  rig(c: Ctx) { drawRig(c, ZLUCHA, this.st === 'walk' || this.st === 'enter' || this.st === 'wind' ? grab(this.pose, this.anim + this.spot) : this.pose, Math.floor(this.anim * 12)); }
+  ko(c: Ctx) { mid(c, 'zl_ko'); }
+  draw(c: Ctx) { if (this.rise > 0 && this.alive) { c.save(); c.beginPath(); c.rect(this.x - 200, -400, 400, 400); c.clip(); c.translate(0, this.rise / 1.1 * 190); super.draw(c); c.restore(); c.fillStyle = '#4a3f38'; c.strokeStyle = INK; c.lineWidth = 5; c.beginPath(); c.ellipse(this.x, 2, 62, 11, 0, 0, 7); c.stroke(); c.fill(); } else super.draw(c); }
+}
+/** Alvaro's own body as a zombie; the poses of the Luchadores need longer legs here */
+const fit = (P: Pose): Pose => { const o = copy(P); o.hd = 'a_mad'; o.p[1] -= 34; o.n[1] -= 74; for (const k of ['fh', 'fe', 'bh', 'be'] as const) o[k][1] -= 60; o.ff[1] -= 56; o.bf[1] -= 56; o.fk[1] -= 44; o.bk[1] -= 44; return o; };
+export class ZAlvaro extends Luchador {
+  spit = 2.4; max = 34; down = 0; word = ''; constructor(x: number) { super(x, 0, 'norm'); this.hp = this.max; this.sc = .25; this.speed = 205; this.h = 170; }
+  hit(d: number, dir: number, launch: boolean, w: World) { if (!this.alive) return false; this.hp -= d; this.flash = .12; if (this.hp <= 0) { this.hp = 0; this.alive = false; this.st = 'down'; this.t = 0; this.vx = 0; w.slow = .9; w.impact(.2, 20); sfx('ko'); sfx('roar', .8, .8); return true; } if (launch && d > 3 && this.st !== 'hurt') { this.st = 'hurt'; this.t = 0; this.vx = dir * 260; this.vy = -300; this.on = false; } return true; }
+  update(w: World, dt: number) { if (!this.alive) { this.t += dt; this.anim += dt; this.flash -= dt; this.y = Math.min(0, this.y + 700 * dt); return; }
+    const p = w.p, ad = Math.abs(p.x - this.x); this.spit -= dt; if (this.spit <= 0 && this.st === 'walk' && this.on && p.ctl && p.st !== 'dead') { this.st = 'spit'; this.t = 0; this.vx = 0; sfx('roar', .5, 1.4); }
+    if (this.st === 'spit') { const t0 = this.t; this.t += dt; this.anim += dt; this.flash -= dt; this.face = Math.sign(p.x - this.x) || 1; if (this.t >= .6 && t0 < .6) { const v = clamp(ad / .95, 160, 640); for (const k of this.hp < this.max * .5 ? [.6, 1, 1.4] : [.75, 1.15]) w.shots.push(new Goo(this.x + this.face * 40, this.y - 135, this.face * v * k, -470)); sfx('spit', 1, .7); } if (this.t > 1) { this.st = 'walk'; this.spit = rnd(2.6, 3.8); this.cool = .5; } return; }
+    super.update(w, dt); }
+  rig(c: Ctx) { const P = fit(this.pose); if (this.st === 'spit') { P.h = this.t < .6 ? -26 : 24; P.n[0] += this.t < .6 ? -26 : 30; } drawRig(c, ZOMBI, this.st === 'walk' || this.st === 'enter' || this.st === 'spit' ? grab(P, this.anim * 1.4) : P, Math.floor(this.anim * 12)); }
+  draw(c: Ctx) { if (this.st === 'down') return; super.draw(c); const u = this.hp / this.max; c.fillStyle = '#2a1428'; c.strokeStyle = INK; c.lineWidth = 5; c.beginPath(); c.roundRect(this.x - 62, this.y - 232, 124, 14, 6); c.stroke(); c.fill(); c.fillStyle = '#8dd84a'; c.beginPath(); c.roundRect(this.x - 62, this.y - 232, Math.max(8, 124 * u), 14, 6); c.fill(); if (this.st === 'spit' && this.t < .6) txt(c, '!', this.x, this.y - 262, 54, '#ff4a3a'); }
+}
+/** what drips out of his melted mouth */
+class Goo extends Shot { constructor(x: number, y: number, vx: number, vy: number) { super('goo', x, y, vx, vy); }
+  update(w: World, dt: number) { this.t += dt; this.vy += 1150 * dt; this.x += this.vx * dt; this.y += this.vy * dt; const p = w.p; if (Math.random() < .3) w.fx.add({ k: 'drop', x: this.x, y: this.y, vy: 20, g: 600, r: 5, d: .3, col: '#7a9a3a' }); const hit = Math.abs(p.x - this.x) < 38 && this.y + 16 > p.y - (p.crouch ? 84 : 136) && this.y - 16 < p.y; if (hit) p.hurt(w, Math.sign(this.vx) || 1); if (hit || this.y > -8) { this.gone = true; w.fx.drops(this.x, Math.min(this.y, -6), 9, '#7a9a3a', 340); sfx('splash', .5, 1.3); } }
+  draw(c: Ctx) { c.save(); c.translate(this.x, this.y); c.rotate(Math.atan2(this.vy, this.vx)); c.fillStyle = '#7a9a3a'; c.strokeStyle = INK; c.lineWidth = 6; c.beginPath(); c.moveTo(18, 0); c.quadraticCurveTo(12, 17, -4, 14); c.lineTo(-30, 0); c.lineTo(-4, -14); c.quadraticCurveTo(12, -17, 18, 0); c.closePath(); c.stroke(); c.fill(); c.restore(); } }
+export const figure = (c: Ctx, x: number, y: number, s: number, f: number, zom: boolean, P: Pose, t: number, arms = true) => { c.save(); c.translate(x, y); c.scale(s * f, s); drawRig(c, zom ? ZOMBI : ALVARO, zom && arms ? grab(P, t) : P, Math.floor(t * 12)); c.restore(); };
+export const walker = (c: Ctx, x: number, y: number, s: number, f: number, t: number, P: Pose = LPOSES.idle) => { c.save(); c.translate(x, y); c.scale(s * f, s); drawRig(c, ZLUCHA, grab(P, t), Math.floor(t * 12)); c.restore(); };
+/** his face very near, breathing */
+export function face(c: Ctx, x: number, y: number, h: number, t: number) { const b = box('z_head'), s = h / b[3]; c.save(); c.translate(x + Math.sin(t * 43) * 3, y + Math.sin(t * 37) * 3); c.rotate(Math.sin(t * 2.4) * .05); c.scale(s * (1 + Math.sin(t * 5) * .015), s * (1 + Math.sin(t * 5 + 1) * .02)); mid(c, 'z_head'); c.restore(); }
+/** the scene of the bite; step returns the name of what has just happened */
+export class Bite {
+  t = 0; z: number; ax: number; constructor(public px: number) { this.z = px + 85; this.ax = px; }
+  step(w: World, dt: number): string { const t0 = this.t, t = this.t += dt, at = (u: number) => t >= u && t0 < u, px = this.px; if (t < 1.1 && Math.random() < .5) w.fx.dust(this.z + rnd(-30, 30), 0, 1, '#7a6a5a'); if (t > 1.1 && t < 1.6) this.z = px + 85 - (t - 1.1) * 60; if (t > 2.5) this.z += 60 * dt; if (t > 7.4) this.ax += 430 * dt;
+    if (t > 3.4 && t < 5.2 && Math.random() < .3) w.fx.add({ x: px + rnd(-40, 40), y: -rnd(10, 150), vy: -80, r: rnd(5, 11), d: .7, col: '#7fb04a' });
+    if (at(.05)) return 'rise'; if (at(1.6)) { w.impact(.14, 18); w.fx.hit(px + 24, -118, true); return 'bite'; } if (at(2.5)) return 'ouch'; if (at(3.5)) return 'sick'; if (at(5.2)) return 'change'; if (at(7.4)) return 'flee'; if (at(9.6)) return 'end'; return ''; }
+  get close() { return this.t > 5.3 && this.t < 7.3; }
+  draw(c: Ctx) { const t = this.t, sh = (x: number) => { c.fillStyle = 'rgba(20,10,30,.3)'; c.beginPath(); c.ellipse(x, 4, 44, 9, 0, 0, 7); c.fill(); }; sh(this.z); const up = clamp(1 - t / 1.1, 0, 1); c.save(); if (up > 0) { c.beginPath(); c.rect(this.z - 200, -400, 400, 400); c.clip(); } walker(c, this.z, up * 190, .285, t > 2.6 ? 1 : -1, t, t > 1.1 && t < 2.5 ? LPOSES.punch : LPOSES.idle); c.restore();
+    sh(this.ax); const j = t > 1.6 && t < 5.2 ? Math.sin(t * 55) * (t > 3.5 ? 4 : 2) : 0; if (t < 5.2) { const P = copy(t < 1.6 ? { ...POSES.idle, hd: 'a_worry' } : { ...POSES.crouch, hd: 'a_worry' }); figure(c, this.ax + j, 0, .235, 1, false, P, t); if (t > 3.5) { c.globalAlpha = (t - 3.5) / 1.7 * .5; star(c, this.ax, -80, 120 + Math.sin(t * 24) * 14, 13, t * 2, '#8dd84a', .6, 6); c.globalAlpha = 1; } } else figure(c, this.ax, t > 7.4 ? -Math.abs(Math.sin(t * 9)) * 9 : 0, .25, 1, true, POSES.idle, t * (t > 7.4 ? 3 : 1)); }
+}

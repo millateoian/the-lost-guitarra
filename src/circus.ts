@@ -1,6 +1,6 @@
 // Level 17 (Alvaro's idea): the clown Yingim, who lives in a jack-in-the-box and throws balls that bounce. The balls can be punched back at him.
 import { Ctx, mid, size, tinted } from './assets'; import { World } from './world'; import { rnd, clamp, txt, star, INK, pick } from './fx'; import { sfx } from './audio'; import { Mob, Wave } from './foes'; import { Big } from './bosses';
-const TOP = 104; // where the clown comes out of the box
+const TOP = 111; // where the clown comes out of the box
 export class Ball extends Mob {
   back = false; spin = 0; n = 0; R: number;
   constructor(public king: Yingim, x: number, y: number, vx: number, vy: number, public beach = false, public max = 5) { super(x, y, 'toss', false); this.vx = vx; this.vy = vy; this.R = beach ? 66 : 32; this.w = this.h = this.R * 2; }
@@ -18,19 +18,19 @@ export class Ball extends Mob {
 export function ball(c: Ctx, x: number, y: number, R: number, rot: number, beach = false, q = 1, col = '#fff', al = 0) { const k = beach ? 'y_beach' : 'y_ball', s = R * 2 / size(k)[0]; c.save(); c.translate(x, y); c.scale(1 / q, q); c.rotate(rot); c.scale(s, s); tinted(c, col, al, 160, g => mid(g, k)); c.restore(); }
 /** the box with its foot on the origin; ext 0 shut, 1 the clown is out; reach > 0 stretches the spring to the front */
 export function jack(c: Ctx, s: number, ext: number, pose: string, lean = 0, reach = 0, sq = 0, white = 0, hold = 0) {
-  c.save(); c.scale(s * (1 + sq), s * (1 - sq)); const B = ext > .08 ? 'y_box2' : 'y_box1', [bw, bh] = size(B), bs = .56, X = -82, box = (g: Ctx) => { g.save(); g.scale(bs, bs); g.drawImage(im(B), X / bs, -bh, bw, bh); g.restore(); };
+  c.save(); c.scale(s * (1 + sq), s * (1 - sq)); const B = ext > .08 ? 'y_box2' : 'y_box1', [bw, bh] = size(B), bs = .72, X = -95, box = (g: Ctx) => { g.save(); g.scale(bs, bs); g.drawImage(im(B), X / bs, -bh, bw, bh); g.restore(); };
   tinted(c, '#fff', white, 420, box);
   if (ext > .08) {
-    c.save(); c.beginPath(); c.moveTo(-600, -700); c.lineTo(900, -700); c.lineTo(900, -TOP - 14); c.lineTo(66, -TOP - 14); c.lineTo(34, -TOP + 14); c.lineTo(-600, -TOP + 14); c.closePath(); c.clip();
-    const [w, h] = size(pose), k = .56, a = lean + (reach ? 1.12 * Math.min(1, reach * 3) : 0), L = (reach ? 60 + reach * 250 : 24 + ext * 18) * ext, x0 = -4, y0 = -TOP + 6, x1 = x0 + Math.sin(a) * L, y1 = y0 - Math.cos(a) * L; void w;
+    c.save(); c.beginPath(); c.moveTo(-600, -700); c.lineTo(900, -700); c.lineTo(900, -TOP - 35); c.lineTo(64, -TOP - 35); c.lineTo(20, -TOP + 3); c.lineTo(-600, -TOP + 3); c.closePath(); c.clip();
+    const [w, h] = size(pose), k = .56, a = lean + (reach ? 1.74 * Math.min(1, reach * 3) : 0), L = (reach ? 60 + reach * 250 : 24 + ext * 18) * ext, x0 = -17, y0 = -TOP - 6, x1 = x0 + Math.sin(a) * L, y1 = y0 - Math.cos(a) * L; void w;
     const N = Math.max(5, Math.round(L / 14)); c.lineCap = c.lineJoin = 'round'; for (const [l, q] of [[17, INK], [8, '#c9ccd8']] as [number, string][]) { c.strokeStyle = q; c.lineWidth = l; c.beginPath(); c.moveTo(x0, y0 + 30); for (let i = 0; i <= N; i++) { const u = i / N, z = i % 2 ? 30 : -30; c.lineTo(x0 + (x1 - x0) * u + Math.cos(a) * z, y0 + (y1 - y0) * u + Math.sin(a) * z); } c.lineTo(x1, y1); c.stroke(); }
-    c.translate(x1, y1 + (1 - ext) * h * k); c.rotate(a * (reach ? .62 : 1)); c.scale(k, k); tinted(c, '#fff', white, 420, g => { g.save(); g.translate(pose === 'y_throw' ? 0 : 0, -h / 2 + 6); mid(g, pose); g.restore(); }); if (hold) ball(c, -120, -h - 12, hold, 0, hold > 80); c.restore();
+    c.translate(x1, y1 + (1 - ext) * h * k); c.rotate(a * (reach ? .9 : 1)); c.scale(k, k); tinted(c, '#fff', white, 420, g => { g.save(); g.translate(pose === 'y_throw' ? 0 : 0, -h / 2 + 6); mid(g, pose); g.restore(); }); if (hold) ball(c, -120, -h - 12, hold, 0, hold > 80); c.restore();
   }
   c.restore();
 }
 import { img } from './assets'; const im = (k: string) => img[k];
 export class Yingim extends Big {
-  title = 'El payaso Yingim'; sub = '¡Sorpresa, sorpresa!'; color = '#ff5fae'; w = 150; h = 130; ext = 0; lean = 0; sq = 0; reach = 0; pose = 'y_open'; hold = 0; mad = 0; marks = [.5]; x0 = 0; tx = 0; tip = '¡Lanza pelotas que rebotan! ¡Pégales y se las devuelves!';
+  title = 'El payaso Yingim'; sub = '¡Sorpresa, sorpresa!'; color = '#e0483a'; w = 150; h = 130; ext = 0; lean = 0; sq = 0; reach = 0; pose = 'y_open'; hold = 0; mad = 0; marks = [.5]; x0 = 0; tx = 0; tip = '¡Lanza pelotas que rebotan! ¡Pégales y se las devuelves!';
   constructor(W: World) { super(W, 965, 0, 96); this.st = 'wait'; }
   get rage() { return this.mad > 0; }
   get closed() { return !this.ready || this.ext < .4 || this.st === 'rage'; }
@@ -54,7 +54,7 @@ export class Yingim extends Big {
       case 'rage': this.y = Math.min(0, this.y + 900 * dt); pose = 'y_laugh'; lean = Math.sin(t * 22) * .12; if (!this.seq && t > .5) { this.seq = 1; this.cards.push(['¡MÁS PELOTAS!', 'Yingim está furioso']); sfx('laugh', 1.3, .9); w.impact(0, 16); } if (t > 2.2) { this.last = 'rain'; this.go('rain'); } break;
       case 'dead': pose = 'y_ko'; if (t < 1.9) { this.y = Math.min(0, this.y + 900 * dt); this.sparks(); lean = Math.sin(t * 30) * .2; } else { ext = 0; er = 10; if (this.seq === 0) { this.seq = 1; this.sq = .25; sfx('poof', 1.2, .8); } if (t > 2.3 && this.seq === 1) { this.seq = 2; w.fx.poof(this.x, -70, 120, '#ff9ad0'); sfx('land', 1.2, .6); } if (t > 3.3) this.over = true; } break;
     }
-    this.pose = pose; this.reach += (reach - this.reach) * (1 - Math.exp(-30 * dt)); if (reach === 0 && this.reach < .02) this.reach = 0; this.lean += (lean - this.lean) * (1 - Math.exp(-14 * dt)); this.ext += (ext - this.ext) * (1 - Math.exp(-er * dt)); this.h = 120 + this.ext * 200; this.w = 150 + this.reach * 160;
+    this.pose = pose; this.reach += (reach - this.reach) * (1 - Math.exp(-30 * dt)); if (reach === 0 && this.reach < .02) this.reach = 0; this.lean += (lean - this.lean) * (1 - Math.exp(-14 * dt)); this.ext += (ext - this.ext) * (1 - Math.exp(-er * dt)); this.h = 150 + this.ext * 190; this.w = 150 + this.reach * 160;
   }
   look2(t: number) { if (t < .75) this.look(); }
   draw(c: Ctx) { c.save(); c.translate(this.x, this.y); c.scale(this.face, 1); if (this.st === 'boo' && this.ext < .3 && this.t > .75) { c.fillStyle = `rgba(255,60,60,${.18 + Math.sin(this.t * 30) * .1})`; c.beginPath(); c.roundRect(0, -8, 430, 12, 6); c.fill(); } jack(c, 1, this.ext, this.pose, this.lean, this.reach, this.sq, this.flash > 0 ? .5 : 0, this.hold); c.restore();

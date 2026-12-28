@@ -50,11 +50,11 @@ export function runPose(base: Pose, ph: number, lucha = false, amt = 1): Pose {
   if (lucha) { o.fh = [o.n[0] + 185 - s * 60, sh + 95 - s * 40]; o.fe = [o.n[0] + 150 - s * 30, sh + 30]; o.bh = [o.n[0] - 190 + s * 60, sh + 110 + s * 40]; o.be = [o.n[0] - 150 + s * 30, sh + 40]; }
   return o;
 }
-type Skin = { lucha: boolean; body: string; limb: string; arm: number; leg: number; tw: number; bw: number; cop?: boolean; wolf?: boolean; hat?: (c: Ctx) => void };
+type Skin = { lucha: boolean; body: string; limb: string; arm: number; leg: number; tw: number; bw: number; cop?: boolean; zom?: boolean; hat?: (c: Ctx) => void };
 export const ALVARO: Skin = { lucha: false, body: '#8a1ee6', limb: INK, arm: 34, leg: 40, tw: 50, bw: 55 };
-/** Alvaro bitten by a wolf: his own drawings with brown fur, no shirt, strong (his idea) */
-export const WOLFMAN: Skin = { ...ALVARO, wolf: true, body: '#96623a', arm: 52, leg: 44, tw: 72, bw: 50 };
 export const LUCHA: Skin = { lucha: true, body: '#878787', limb: '#878787', arm: 52, leg: 74, tw: 56, bw: 80 };
+/** Alvaro and the Luchadores after a zombie bite */
+export const ZOMBI: Skin = { ...ALVARO, zom: true, body: '#5c2790' }, ZLUCHA: Skin = { ...LUCHA, zom: true, body: '#7f9764' };
 export const COP: Skin = { ...LUCHA, body: '#0b0b84', cop: true };
 let jit = 0; const J = (k: number) => Math.sin(jit * 12.9898 + k * 78.233) * 2.2; // ink "boil", a new drawing 12 times a second
 function hose(c: Ctx, a: number[], m: number[], b: number[], w: number, col: string, cap: CanvasLineCap, from = 0) {
@@ -75,9 +75,9 @@ export function drawRig(c: Ctx, S: Skin, P: Pose, frame = 0) {
   const be = boil(P.be, 1), fe = boil(P.fe, 2), bk = boil(P.bk, 3), fk = boil(P.fk, 4);
   const torso = () => { const a = at(n, -S.tw, S.lucha ? -26 : 2), b = at(n, S.tw, S.lucha ? -26 : 2), d = at(p, S.bw + J(5), 0), e = at(p, -S.bw + J(6), 0), w1 = at(p, S.bw - 6, L * .5), w2 = at(p, -S.bw + 6, L * .5);
     c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.quadraticCurveTo(w1[0], w1[1], d[0], d[1]); c.lineTo(e[0], e[1]); c.quadraticCurveTo(w2[0], w2[1], a[0], a[1]); c.closePath(); };
-  const boot = (f: number[], a: number, flip: number) => { c.save(); c.translate(f[0], f[1]); if (flip) c.scale(-1, 1); c.rotate((flip ? -a : a) * Math.PI / 180); part(c, S.wolf ? 'w_boot' : 'a_boot', 618, 1252); c.restore(); };
+  const boot = (f: number[], a: number, flip: number) => { c.save(); c.translate(f[0], f[1]); if (flip) c.scale(-1, 1); c.rotate((flip ? -a : a) * Math.PI / 180); part(c, 'a_boot', 618, 1252); c.restore(); };
   const glove = (h: number[], e: number[], front: boolean) => { c.save(); c.translate(h[0], h[1]); const an = Math.atan2(h[1] - e[1], h[0] - e[0]);
-    if (!S.lucha) { c.rotate(an); if (S.wolf) { c.save(); c.scale(1.22, 1.22); c.fillStyle = '#fff3d6'; c.strokeStyle = INK; c.lineWidth = 5; c.lineJoin = 'round'; for (const y of [-26, -2, 22]) { c.beginPath(); c.moveTo(32, y - 9); c.lineTo(66, y + 3); c.lineTo(32, y + 11); c.closePath(); c.stroke(); c.fill(); } part(c, 'a_glove', 756, 941); c.restore(); } else part(c, 'a_glove', 756, 941); } else if (front) { c.rotate(an - .75); part(c, 'l_gloveF', 836, 1072); } else { c.rotate(an - 2.2); part(c, 'l_gloveB', 322, 1120); } c.restore(); };
+    if (!S.lucha) { c.rotate(an); part(c, 'a_glove', 756, 941); } else if (front) { c.rotate(an - .75); part(c, S.zom ? 'zl_gloveF' : 'l_gloveF', 836, 1072); } else { c.rotate(an - 2.2); part(c, S.zom ? 'zl_gloveB' : 'l_gloveB', 322, 1120); } c.restore(); };
   if (S.lucha) {
     hose(c, sb, be, P.bh, S.arm + OL, INK, 'round'); hose(c, hb, bk, P.bf, S.leg + OL, INK, 'butt');
     const cap = (f: number[], k: number[], o: number[]) => { const a = Math.atan2(f[1] - (2 * k[1] - (o[1] + f[1]) / 2), f[0] - (2 * k[0] - (o[0] + f[0]) / 2)); c.save(); c.translate(f[0], f[1]); c.rotate(a); c.fillStyle = INK; c.fillRect(-3, -(S.leg + OL) / 2, 11, S.leg + OL); c.restore(); };
@@ -88,16 +88,15 @@ export function drawRig(c: Ctx, S: Skin, P: Pose, frame = 0) {
     hose(c, hf, fk, P.ff, S.leg, S.body, 'butt');
     if (S.cop) { hose(c, hb, bk, P.bf, S.leg, '#878787', 'butt', .72); hose(c, hf, fk, P.ff, S.leg, '#878787', 'butt', .72); hose(c, sb, be, P.bh, S.arm, '#878787', 'butt', .62); const m = at(p, 14, L * .58); c.save(); c.translate(m[0], m[1]); c.rotate(Math.atan2(ux, -uy)); mid(c, 'lp_badge', .72); c.restore(); }
   } else {
-    if (S.wolf) { const w = Math.sin(frame * .55) * 26, X = p[0] - 34, Y = p[1] - 4; for (const [l, q] of [[50, INK], [30, '#7e5030']] as [number, string][]) { c.strokeStyle = q; c.lineWidth = l; c.lineCap = 'round'; c.beginPath(); c.moveTo(X, Y); c.quadraticCurveTo(X - 100, Y + 40, X - 150, Y - 50 + w); c.stroke(); } }
     hose(c, hb, bk, P.bf, S.leg, INK, 'butt'); boot(P.bf, P.bfa, P.bflip);
     hose(c, hf, fk, P.ff, S.leg, INK, 'butt'); boot(P.ff, P.ffa, 0);
     hose(c, sb, be, P.bh, S.arm + OL, INK, 'round'); hose(c, sf, fe, P.fh, S.arm + OL, INK, 'round'); torso(); c.strokeStyle = INK; c.lineWidth = OL; c.stroke();
     hose(c, sb, be, P.bh, S.arm, S.body, 'round'); torso(); c.fillStyle = S.body; c.fill();
-    if (S.wolf) { const q = (f: number, k: number) => at(p, f, L * k); c.save(); torso(); c.clip(); c.fillStyle = '#c99a66'; c.beginPath(); const m = q(16, .52); c.ellipse(m[0], m[1], 40, L * .5, Math.atan2(uy, ux) + 1.571, 0, 7); c.fill(); c.strokeStyle = INK; c.lineWidth = 6; c.lineCap = 'round'; c.beginPath(); for (const [a, b, e, g] of [[-22, .62, 16, .55], [16, .55, 52, .62], [-8, .38, 38, .38], [-6, .22, 36, .22]]) { const u = q(a, b), v = q(e, g); c.moveTo(u[0], u[1]); c.lineTo(v[0], v[1]); } c.stroke(); c.restore(); }
   }
+  if (S.zom) { c.save(); torso(); c.clip(); c.lineWidth = 7; c.strokeStyle = INK; for (const [f, k, r] of S.lucha ? [[-26, .3, 26], [30, .62, 20]] : [[-22, .28, 24], [26, .6, 19], [40, .1, 20]]) { const m = at(p, f, L * k); c.fillStyle = S.lucha ? '#56703f' : '#859968'; c.beginPath(); for (let i = 0; i < 12; i++) { const a = i * .524, q = i % 2 ? r * .62 : r * 1.15; c.lineTo(m[0] + Math.cos(a) * q, m[1] + Math.sin(a) * q); } c.closePath(); c.stroke(); c.fill(); } c.restore(); }
   glove(P.bh, be, false);
   const head = () => { c.save(); c.translate(n[0], n[1]); c.rotate(P.h * Math.PI / 180 + J(7) * .004);
-    const hk = S.wolf ? 'w' + P.hd.slice(1) : P.hd; if (S.cop) part(c, 'lp_head', 572, 868); else if (S.lucha) part(c, 'l_head', 572, 860); else if (P.hd === 'a_grin') part(c, hk, 1012, 850); else if (P.hd === 'a_punch') part(c, hk, 1632, 838); else if (P.hd === 'a_worry') part(c, hk, 1745, 822); else if (P.hd === 'a_angry') part(c, hk, 803, 776); else if (P.hd === 'a_mad') part(c, hk, 1210, 822); else part(c, S.wolf ? 'w_head' : 'a_head', 565, 874);
+    if (S.cop) part(c, 'lp_head', 572, 868); else if (S.lucha) part(c, S.zom ? 'zl_head' : 'l_head', 572, 860); else if (S.zom) part(c, 'z_head', 1210, 822); else if (P.hd === 'a_grin') part(c, P.hd, 1012, 850); else if (P.hd === 'a_punch') part(c, P.hd, 1632, 838); else if (P.hd === 'a_worry') part(c, P.hd, 1745, 822); else if (P.hd === 'a_angry') part(c, P.hd, 803, 776); else if (P.hd === 'a_mad') part(c, P.hd, 1210, 822); else part(c, 'a_head', 565, 874);
     S.hat?.(c); c.restore(); };
   const over = P.fh[1] < n[1] - 20; if (!over) head();
   hose(c, sf, fe, P.fh, S.arm + OL, INK, 'butt', .3); hose(c, sf, fe, P.fh, S.arm, S.body, 'round'); if (S.cop) hose(c, sf, fe, P.fh, S.arm, '#878787', 'butt', .62);

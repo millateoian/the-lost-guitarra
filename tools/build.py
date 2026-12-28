@@ -279,9 +279,9 @@ def SITE():  # level 16: the engineer (drawing 8595), the scientists (8594), the
     en,x,y=get('8595_1'); en=white(en); 
     save('en_body',mask(en,0,0,poly=[(-5,-5),(345,-5),(345,46),(292,48),(296,172),(236,184),(238,322),(216,326),(216,470),(160,470),(160,330),(124,336),(115,186),(62,168),(62,46),(-5,46)]),0,0,.8)
     save('en_gl',mask(en,0,0,poly=[(-5,266),(70,266),(70,340),(-5,340)]),0,0,.8); save('en_gr',mask(en,0,0,poly=[(284,256),(359,256),(359,330),(284,330)]),0,0,.8)
-def CIRCUS():  # level 17 (the clown Yingim) and level 18 (the wood under the moon, the wolves, Alvaro as a werewolf)
+def CIRCUS():  # level 17 (the clown Yingim) and level 18 (the zombie city, Alvaro as a zombie)
     i=Image.open(G+'circus.jpg').convert('RGB'); bgsave('circus',i.crop((int(i.width*.01),0,int(i.width*.99),int(i.height*.95))),860,82)
-    i=Image.open(G+'moonwood.jpg').convert('RGB'); bgsave('moonwood',i.crop((int(i.width*.03),int(i.height*.045),int(i.width*.97),int(i.height*.785))),860,82)
+    i=Image.open(G+'zcity.jpg').convert('RGB'); bgsave('zcity',i.crop((int(i.width*.028),int(i.height*.04),int(i.width*.975),int(i.height*.86))),860,82)
     w,h=1400,240; f=Image.new('RGB',(w,h),(150,28,34)); d=ImageDraw.Draw(f); rng=np.random.RandomState(4)  # the ring floor is painted by hand: sawdust, a golden trim and stars
     d.rectangle((0,0,w,46),fill=(226,178,92)); 
     for _ in range(1500): x,y=rng.randint(0,w),rng.randint(5,46); d.line((x,y,x+rng.randint(-9,9),y+rng.randint(-3,4)),fill=[(246,208,128),(196,144,66),(238,192,104)][rng.randint(3)],width=2)
@@ -290,32 +290,33 @@ def CIRCUS():  # level 17 (the clown Yingim) and level 18 (the wood under the mo
     for x in range(50,w,100):
         p=[(x+math.cos(-math.pi/2+k*math.pi/5)*(32 if k%2==0 else 14),132+math.sin(-math.pi/2+k*math.pi/5)*(32 if k%2==0 else 14)) for k in range(10)]; d.line(p+[p[0],p[1]],fill=(18,8,18),width=9,joint='curve'); d.polygon(p,fill=(255,243,214))
     d.rectangle((0,0,w,5),fill=(18,8,18)); bgsave('ciground',f.filter(ImageFilter.GaussianBlur(.6)),240)
-    i=Image.open('public/img/fground.webp').convert('RGB'); g=np.array(i).astype(np.float32)*np.array([.52,.62,.92]); bgsave('wground',Image.fromarray(g.clip(0,255).astype(np.uint8)),240)
-    od=lambda o:(o[0].start>900,o[1].start); split('payaso.jpg',['y_open','y_throw','y_laugh','y_ko','y_box1','y_box2','y_ball','y_beach'],.5,od); split('lobos.jpg',['lo_run1','lo_run2','lo_bite','lo_ko'],.5,od)
-    for k in ('y_open','y_throw','y_laugh','y_ko','y_box1','y_box2','y_ball','y_beach','lo_run1','lo_run2','lo_bite','lo_ko'):  # drop the bits of the neighbours
+    i=Image.open('public/img/ground.webp').convert('RGB'); g=np.array(i).astype(np.float32)*np.array([.78,.86,.8]); bgsave('zground',Image.fromarray(g.clip(0,255).astype(np.uint8)),240)
+    od=lambda o:(o[0].start>900,o[1].start); split('yingim.jpg',['y_open','y_throw','y_laugh','y_ko','y_box1','y_box2','y_ball','y_beach'],.5,od)
+    for k in ('y_open','y_throw','y_laugh','y_ko','y_box1','y_box2','y_ball','y_beach'):  # drop the bits of the neighbours
         a=np.array(Image.open(f'public/img/{k}.webp').convert('RGBA')); lab,n=ndi.label(a[:,:,3]>20); z=np.bincount(lab.ravel()); z[0]=0; a[lab!=z.argmax(),3]=0; Image.fromarray(a).save(f'public/img/{k}.webp',quality=88,method=6)
-    for k in ('y_open','y_throw','y_laugh','y_ko'):  # his own hair colour: hot pink
-        a=np.array(Image.open(f'public/img/{k}.webp').convert('RGBA')).astype(np.float32); m=(a[:,:,1]-a[:,:,0]>25)&(a[:,:,2]-a[:,:,0]>20); l=a[:,:,1:3].max(2)/178; a[m,:3]=(np.array([255,96,170])*l[m][:,None]).clip(0,255); Image.fromarray(a.astype(np.uint8)).save(f'public/img/{k}.webp',quality=88,method=6)
-    # Alvaro's own drawings with brown fur, ears and yellow eyes: (centre x, centre y, radius, where up is) of the head, in parts of the picture
-    J=json.load(open('src/atlas.json')); HEAD=(.5,.5,.47,-90); W={'a_head':HEAD,'a_grin':HEAD,'a_punch':HEAD,'a_worry':HEAD,'a_mad':HEAD,'a_angry':HEAD,'a_boot':None,'a_hurt':(.2,.34,.19,-146),'a_ko':(.675,.38,.17,-90),'a_win':(.41,.22,.29,-93),'a_super':(.78,.3,.2,-115)}
-    for k,hd in W.items():
-        im=Image.open(f'public/img/{k}.webp').convert('RGBA'); a=np.array(im).astype(np.float32); r,g,b=a[:,:,0].copy(),a[:,:,1].copy(),a[:,:,2].copy(); H0,W0=r.shape
-        tan=(r>g)&(g>b)&(r-b>28); org=tan&(b<r*.2); pur=(b>r)&(r>g)&(b-g>30); a[tan,:3]=np.stack([r*.62,g*.52,b*.5],2)[tan]; a[org,:3]=(np.array([120,74,40])*(r/242)[:,:,None])[org]; a[pur,:3]=(np.array([150,98,54])*(b/230)[:,:,None])[pur]
-        if hd and k!='a_ko':
-            wh=(r>195)&(g>195)&(b>185)&(a[:,:,3]>200); lab,n=ndi.label(wh); lim={'a_win':.22,'a_super':.36,'a_punch':.68}.get(k,.55)
-            for q,o in enumerate(ndi.find_objects(lab)):
-                if (o[0].start+o[0].stop)/2/H0<lim: z=lab==q+1; a[z,:3]=np.array([255,226,92])
-        im=Image.fromarray(a.clip(0,255).astype(np.uint8)); pad=0
-        if hd:
-            u=J[k]; R=hd[2]*W0; pad=int(R*.75); big=Image.new('RGBA',(W0+2*pad,H0+2*pad)); d=ImageDraw.Draw(big); X,Y=hd[0]*W0+pad,hd[1]*H0+pad; A0=math.radians(hd[3]); pt=lambda an,q:(X+math.cos(A0+math.radians(an))*R*q,Y+math.sin(A0+math.radians(an))*R*q); lw=max(4,int(R*.075))
-            for s in (-1,1):
-                for an,wd,ln,inner in ((36,19,1.62,1),(98,13,1.24,0),(122,13,1.2,0)):
-                    t=[pt(s*(an-wd),.86),pt(s*(an+3),ln),pt(s*(an+wd),.86)]; d.line(t,fill=(6,4,6,255),width=lw*2,joint='curve'); d.ellipse((t[1][0]-lw,t[1][1]-lw,t[1][0]+lw,t[1][1]+lw),fill=(6,4,6,255))
-                for an,wd,ln,inner in ((36,19,1.62,1),(98,13,1.24,0),(122,13,1.2,0)):
-                    d.polygon([pt(s*(an-wd),.86),pt(s*(an+3),ln),pt(s*(an+wd),.86)],fill=(134,88,48,255))
-                    if inner: d.polygon([pt(s*(an-wd*.45),.9),pt(s*(an+2),ln*.86),pt(s*(an+wd*.5),.9)],fill=(214,140,120,255))
-            big.alpha_composite(im,(pad,pad)); im=big
-        n='w'+k[1:]; im.save(f'public/img/{n}.webp',quality=90,method=6); q=J[k]; z=pad*q[2]/W0; atlas[n]=[q[0]-z,q[1]-z,q[2]+2*z,q[3]+2*z]
+    # Alvaro as a zombie: his own angry head (three times bigger), green, one eye gone and the mouth melted
+    J=json.load(open('src/atlas.json')); im=Image.open('public/img/a_mad.webp').convert('RGBA'); w,h=im.size; im=im.resize((w*3,h*3),Image.LANCZOS); a=np.array(im).astype(np.float32); r,g,b=a[:,:,0].copy(),a[:,:,1].copy(),a[:,:,2].copy(); tan=(r>g)&(g>b)&(r-b>28); a[tan,:3]=np.stack([r*.6,g*.9,b*1.08],2)[tan]; wh=(r>195)&(b>185); a[wh,:3]=np.array([236,222,150])
+    P=90; z=Image.new('RGBA',(w*3+2*P,h*3+2*P)); z.alpha_composite(Image.fromarray(a.clip(0,255).astype(np.uint8)),(P,P)); d=ImageDraw.Draw(z); K=(8,5,8,255); SK=(133,153,104,255); DK=(96,116,76,255); Q=lambda pts:[(P+x*3,P+y*3) for x,y in pts]
+    def blob(pts,fill,lw=0,ol=K):  # a closed smooth shape through the points
+        n=len(pts); o=[]
+        for i in range(n):
+            p0,p1,p2,p3=[pts[(i+k)%n] for k in (-1,0,1,2)]
+            for t in np.linspace(0,1,10,endpoint=False): o.append(tuple(.5*(2*p1[q]+(p2[q]-p0[q])*t+(2*p0[q]-5*p1[q]+4*p2[q]-p3[q])*t*t+(3*p1[q]-p0[q]-3*p2[q]+p3[q])*t**3) for q in (0,1)))
+        o=Q(o); d.polygon(o,fill=fill)
+        if lw: d.line(o+o[:2],fill=ol,width=lw,joint='curve')
+    for x,y,q in ((30,60,9),(24,100,7),(92,40,8),(48,38,6)): blob([(x-q,y),(x,y-q*.7),(x+q,y+1),(x+1,y+q*.8)],DK)
+    blob([(99,52),(114,46),(131,52),(136,70),(128,88),(112,92),(99,82),(95,66)],SK); d.line(Q([(125,34),(132,48),(137,64),(139,80),(137,98)]),fill=K,width=17,joint='curve'); blob([(101,56),(115,50),(130,56),(133,70),(126,84),(112,87),(101,78),(98,66)],K); blob([(107,62),(116,58),(126,64),(125,76),(115,81),(106,74)],(92,14,20,255)); blob([(110,66),(117,63),(122,69),(117,75),(111,73)],(30,4,8,255))  # the empty socket
+    for x,l,q in ((106,34,2.6),(115,48,3.4),(124,28,2.4)): d.line(Q([(x,80),(x-1,84+l)]),fill=K,width=int(q*6)+7); d.line(Q([(x,80),(x-1,84+l)]),fill=(128,18,24,255),width=int(q*6)); c=Q([(x-1,84+l)])[0]; e=q*3+3; d.ellipse((c[0]-e-3,c[1]-e-3,c[0]+e+3,c[1]+e+3),fill=K); d.ellipse((c[0]-e,c[1]-e,c[0]+e,c[1]+e),fill=(128,18,24,255))
+    blob([(36,112),(52,106),(78,109),(106,113),(124,122),(122,134),(98,133),(74,130),(48,128),(35,122)],SK)
+    blob([(38,116),(56,110),(80,112),(104,116),(120,124),(119,141),(112,139),(108,157),(100,160),(96,143),(86,143),(82,170),(73,172),(69,146),(58,142),(54,158),(46,157),(44,136),(37,128)],K); blob([(43,119),(58,114),(80,116),(102,120),(114,127),(112,134),(96,136),(74,137),(56,134),(44,128)],(104,16,22,255))
+    for x,y,l in ((50,116,11),(60,114,14),(71,115,10),(82,116,15),(93,118,11),(104,121,12)): d.polygon(Q([(x-4,y),(x+5,y+1),(x+1.5,y+l)]),fill=(228,214,150,255),outline=K,width=4)
+    for x,y0,y1,q in ((47,112,150,3.6),(66,111,158,3),(77,113,166,4),(89,114,140,2.6),(103,117,154,3.6)):  # the lips run down like wax
+        d.line(Q([(x,y0),(x+1,(y0+y1)/2),(x-.5,y1)]),fill=K,width=int(q*6)+9); 
+    for x,y0,y1,q in ((47,112,150,3.6),(66,111,158,3),(77,113,166,4),(89,114,140,2.6),(103,117,154,3.6)):
+        c=Q([(x-.5,y1)])[0]; e=q*3+3; d.ellipse((c[0]-e-5,c[1]-e-5,c[0]+e+5,c[1]+e+5),fill=K); d.ellipse((c[0]-e,c[1]-e,c[0]+e,c[1]+e),fill=SK); d.line(Q([(x,y0-3),(x+1,(y0+y1)/2),(x-.5,y1)]),fill=SK,width=int(q*6))
+    z.save('public/img/z_head.webp',quality=90,method=6); q=J['a_mad']; e=P/3*q[2]/w; atlas['z_head']=[q[0]-e,q[1]-e,q[2]+2*e,q[3]+2*e]
+    for k in ('l_head','l_ko','l_gloveF','l_gloveB'):  # the zombies are bitten Luchadores
+        a=np.array(Image.open(f'public/img/{k}.webp').convert('RGBA')).astype(np.float32); a[:,:,:3]*=np.array([.93,1.12,.74]); Image.fromarray(a.clip(0,255).astype(np.uint8)).save(f'public/img/z{k}.webp',quality=88,method=6); atlas['z'+k]=J[k]
 if not os.environ.get('SKIPBG') or os.environ.get('ONLY')=='site': SITE()
 if not os.environ.get('SKIPBG') or os.environ.get('ONLY')=='dump': DUMP()
 if not os.environ.get('SKIPBG') or os.environ.get('ONLY')=='jungle': JUNGLE()
