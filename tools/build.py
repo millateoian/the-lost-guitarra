@@ -329,6 +329,19 @@ if not os.environ.get('SKIPBG') or os.environ.get('ONLY')=='dump': DUMP()
 if not os.environ.get('SKIPBG') or os.environ.get('ONLY')=='jungle': JUNGLE()
 if not os.environ.get('SKIPBG') or os.environ.get('ONLY')=='bank': BANK()
 if not os.environ.get('SKIPBG') or os.environ.get('ONLY')=='circus': CIRCUS()
+def FINAL():  # level 19: the three guards, the ice scientists, the spiked cart and the ice machine, all Alvaro's drawings
+    for i in range(3): part(f'v_g{i}',f'8596_{i}',.62)
+    part('v_sci','8599_0',.62); part('v_ice','8599_1',.62); part('v_blob','8598_2',1); part('v_cart','8598_1',.8); part('v_pick','8598_3',.8)
+    def white(k,x0,y0,x1,y1):  # teeth and guitar plates came out see-through: paint them white again
+        f=f'public/img/{k}.webp'; a=np.array(Image.open(f).convert('RGBA')).astype(float); h,w=a.shape[:2]; lab,n=ndi.label(a[:,:,3]<235); out=set(lab[0])|set(lab[-1])|set(lab[:,0])|set(lab[:,-1]); m=np.zeros((h,w),bool)
+        for i in range(1,n+1):
+            q=lab==i; ys,xs=np.where(q)
+            if i not in out and x0*w<=xs.min() and xs.max()<=x1*w and y0*h<=ys.min() and ys.max()<=y1*h: m|=q
+        m=ndi.binary_dilation(m); u=a[:,:,3:]/255; b=np.dstack([a[:,:,:3]*u+244*(1-u),np.full((h,w),255.)]); a[m]=b[m]; Image.fromarray(a.round().astype(np.uint8)).save(f,quality=92,method=4)
+    for i in range(3): white(f'v_g{i}',0,.1,.75,.36)
+    for k in ('v_sci','v_ice'): white(k,.36,.55,.72,.9)
+    im,x,y=get('8600_0'); a=np.array(im); a[600:705,1236:1600]=0; save('v_mach',Image.fromarray(a),x,y,.5)
+if not os.environ.get('SKIPBG') or os.environ.get('ONLY')=='final': FINAL()
 if os.environ.get('SKIPBG'):
     old=json.load(open('src/atlas.json')); old.update(atlas); json.dump(old,open('src/atlas.json','w'))
 print({k:v for k,v in atlas.items()})

@@ -11,7 +11,9 @@
  "devDependencies": {
   "@fontsource/luckiest-guy": "^6.0.0",
   "@fontsource/patrick-hand": "^6.0.1",
+  "@types/three": "^0.188.0",
   "puppeteer-core": "^26.3.0",
+  "three": "^0.188.0",
   "typescript": "^7.1.2",
   "vite": "^8.4.6"
  }

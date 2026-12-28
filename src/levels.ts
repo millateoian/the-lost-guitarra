@@ -1,7 +1,7 @@
 // The walking levels as data: scenery, platforms, brawls and tips. Bosses live in boss.ts and bosses.ts.
 export type Prop = [k: string, x: number, s: number, flip?: boolean]; export type Ledge = [k: string, x: number, y: number, w: number];
 export type Walk = { name: string; bg: string; ground: string; dust: string; icon: string; foes: string; props: Prop[]; ledges: Ledge[]; brawls: { x: number; n: number; max: number; kinds: string[]; last?: string }[]; loose: [number, number, string][]; heart: [number, number]; tips: [number, string, string][]; gate?: [string, string, string]; rain?: boolean };
-export const LEVELS = 18, END = 6900, CHECKS = [170, 1750, 3150, 4650];
+export const LEVELS = 19, END = 6900, CHECKS = [170, 1750, 3150, 4650];
 /** [how far the prop's walkable top is below its picture top, side inset] */
 export const TOP: Record<string, [number, number]> = { dumpster: [8, 26], t_fridge: [4, 10], t_tyres: [16, 18], t_plank: [4, 10], h_crate: [12, 12], h_bags: [22, 60], h_mixer: [20, 60], h_plank: [18, 14], trashcan: [14, 14], crates2: [5, 16], d_block: [9, 14], d_col: [12, 26], d_pot: [8, 6], p_barrel: [12, 12], p_barrel2: [12, 12], p_cube: [16, 14], p_wash: [10, 12], c_bags: [6, 14], c_crate: [22, 14], c_hay: [6, 22], awning: [8, 25], balcony: [10, 10], plank: [12, 10], d_slab: [9, 14], p_beam: [10, 10], f_stump: [12, 24], f_rock: [10, 28], f_logs: [10, 26], f_log: [24, 12], c_plank: [0, 12], m_rock: [14, 22], m_crate: [10, 12], m_plank: [10, 16], j_cart: [10, 14], j_lock: [10, 12], j_barrel: [8, 8], j_beam: [8, 14], b_safe: [18, 14], b_desk: [18, 14], b_slab: [4, 12], g_block: [14, 16], g_box: [16, 12], g_plank: [14, 10] };
 export const WALKS: Record<number, Walk> = {
