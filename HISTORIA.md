@@ -27,7 +27,7 @@ Un plataformero 2D estilo Cuphead, moderno y a color, con los dibujos de Álvaro
 Las redes, los sombreros y que el gorila pelee contigo son invención nuestra, y también los ataques del 14. El reloj y los tres cables del nivel 11 son invención nuestra, igual que devolverle al Rey los Luchadores a golpes. El oso, los niveles 7, 9 y 10, y los fondos y la música son invención nuestra alrededor de sus personajes; el resto es su historia.
 
 ## Pendiente
-- **Niveles 16 y 17:** faltan las ideas de Álvaro.
+- **Niveles 16 y 17:** faltan las ideas de Álvaro; el 16 lo contará más tarde. El nivel 15 le quedó bien de dificultad y le gustó la máquina.
 - **Nivel 18:** a Álvaro lo muerde un lobo y se convierte en hombre lobo, pero sigue siendo bueno y cumple su misión.
 - **Final:** el científico (el de la guitarra azul) es el guardián del villano. El hombre amarillo de cuatro brazos es la estatua del villano, y al final la misión será destruirla. Lo contará más tarde.
 - **Dibujos sin usar:** el científico de la guitarra azul, el amarillo de cuatro brazos, los cuadrados amarillos.
