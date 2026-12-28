@@ -340,6 +340,7 @@ def FINAL():  # level 19: the three guards, the ice scientists, the spiked cart 
         m=ndi.binary_dilation(m); u=a[:,:,3:]/255; b=np.dstack([a[:,:,:3]*u+244*(1-u),np.full((h,w),255.)]); a[m]=b[m]; Image.fromarray(a.round().astype(np.uint8)).save(f,quality=92,method=4)
     for i in range(3): white(f'v_g{i}',0,.1,.75,.36)
     for k in ('v_sci','v_ice'): white(k,.36,.55,.72,.9)
+    im,x,y=get('8597_0'); save('v_st',im,x,y,2)  # the statue: src/final.ts blows up this very drawing into 3D
     im,x,y=get('8600_0'); a=np.array(im); a[600:705,1236:1600]=0; save('v_mach',Image.fromarray(a),x,y,.5)
 if not os.environ.get('SKIPBG') or os.environ.get('ONLY')=='final': FINAL()
 if os.environ.get('SKIPBG'):
