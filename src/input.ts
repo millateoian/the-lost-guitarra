@@ -8,8 +8,9 @@ const press = (b: string, id: string) => { if (![...down].some(d => d.startsWith
 export const held = (b: Btn) => { for (const d of down) if (d.startsWith(b + ':')) return true; return false; };
 /** true once per press; presses are remembered a moment so that none gets lost while an animation ends */
 export function hit(b: Btn, buffer = .13) { const t = pressed.get(b); if (t === undefined || clock - t > buffer) return false; pressed.delete(b); return true; }
+export const d3 = { on: false }; // level 19 walks in all directions: up is a direction, not a jump
 export const clear = () => pressed.clear();
-addEventListener('keydown', e => { unlock(); if (KEYS[e.code]) { e.preventDefault(); st.touch = false; if (!e.repeat) KEYS[e.code].forEach(b => press(b, e.code)); } });
+addEventListener('keydown', e => { unlock(); if (KEYS[e.code]) { e.preventDefault(); st.touch = false; if (!e.repeat) KEYS[e.code].forEach(b => { if (!(d3.on && b === 'jump' && e.code !== 'Space')) press(b, e.code); }); } });
 addEventListener('keyup', e => KEYS[e.code]?.forEach(b => rel(b, e.code)));
 addEventListener('blur', () => { down.clear(); own.clear(); stick.on = false; });
 // ---- touch: the stick appears wherever the left thumb lands, buttons on the right
