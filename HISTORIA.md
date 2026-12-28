@@ -26,6 +26,8 @@ Un plataformero 2D estilo Cuphead, moderno y a color, con los dibujos de Álvaro
 Las redes, los sombreros y que el gorila pelee contigo son invención nuestra, y también los ataques del 14. El reloj y los tres cables del nivel 11 son invención nuestra, igual que devolverle al Rey los Luchadores a golpes. El oso, los niveles 7, 9 y 10, y los fondos y la música son invención nuestra alrededor de sus personajes; el resto es su historia.
 
 ## Pendiente
-- **Nivel 15:** todavía no es el final con Fabrizio y 41: Álvaro dijo que hay más niveles antes (28 de diciembre). Falta que cuente de qué trata. El nivel 14 le quedó bien de dificultad y le gustaron el láser y las bombas de corazón.
+- **Nivel 15 (28 de diciembre):** el monstruo de basura y la zarigüeya están juntos. La misión es construir una máquina para cortar al monstruo: hay que ir a un cartel, sacar un cuchillo, ponerlo en la máquina, esperar a que pase el monstruo y cortar. Si te toca, quedas eliminado. El 14 le quedó bien de dificultad y le gustaron el láser y las bombas de corazón.
+- **Nivel 18:** a Álvaro lo muerde un lobo y se convierte en hombre lobo, pero sigue siendo bueno y cumple su misión. Faltan las ideas del 16 y del 17.
+- **Final:** el científico (el de la guitarra azul) es el guardián del villano. El hombre amarillo de cuatro brazos es la estatua del villano, y al final la misión será destruirla. Lo contará más tarde.
 - **Dibujos sin usar:** el científico de la guitarra azul, el amarillo de cuatro brazos, los cuadrados amarillos, la boca de cañón con el toro coronado, el monstruo de basura y la zarigüeya.
 - **Sin comprobar:** nadie de este lado escuchó la música, y los niveles 5 en adelante no se probaron en un iPad de verdad, solo en pantallas simuladas.

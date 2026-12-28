@@ -25,7 +25,7 @@ A 2D platformer in modern, full-colour Cuphead style, for browser (computer and 
 - The bear: Álvaro has not drawn one, ours is generated in his style: medium build, neither thin nor fat, and never change its face (he loves it). The gorilla of level 13 is generated in his style too: swap it if he draws one.
 - 41 (the grey robot with a red skull): Fabrizio's companion. Álvaro's rule: he appears in NO level, only at the very end of the game. His pictures (`e_on`, `e_off`) and an old hovering behaviour (`Mob` kind `bot`) wait there unused.
 - El rojo y el azul (Fabrizio's bodyguards, not very evil): only in the opening scene of level 2, where they die in the acid; do not use them again.
-- Drawn, not in the game yet: scientist with a machine and a blue guitar, yellow four-armed man, yellow square ones, trash monster, opossum.
+- Drawn, not in the game yet: scientist with a machine and a blue guitar (the villain's guardian), yellow four-armed man (the villain's STATUE, to be destroyed near the end; Álvaro will tell more), yellow square ones.
 - Álvaro only punches and kicks. He never shoots.
 
 ## Levels: walk, fight, walk, fight...
