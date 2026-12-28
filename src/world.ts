@@ -128,17 +128,19 @@ export class Luchador implements Target {
       } else { tg = LPOSES.jump; }
     }
     else if (this.st === 'leap') { tg = LPOSES.jump; if (this.on && this.t > .1) { this.st = 'walk'; this.cool = rnd(.4, .9); } }
-    else if (this.st === 'cast') { tg = LPOSES.windup; r = 14; this.vx *= Math.exp(-12 * dt); if (this.t > .62) { w.shots.push(hook.net(this.x + this.face * 40, this.y - 150, p.x)); this.st = 'walk'; this.cool = rnd(1.2, 2); this.netT = rnd(3.5, 5.5); sfx('whoosh', 1, .7); } }
+    else if (this.st === 'cast') { tg = LPOSES.windup; r = 14; this.vx *= Math.exp(-12 * dt); if (this.t > .62) { w.shots.push(this.toss(w)); this.st = 'walk'; this.cool = rnd(1.2, 2); this.netT = rnd(3.5, 5.5); sfx('whoosh', 1, .7); } }
     else if (this.st === 'wind') { tg = LPOSES[this.next === 'kick' ? 'kickw' : 'windup']; r = 14; this.vx *= Math.exp(-12 * dt); if (this.t > (this.kind === 'fast' ? .4 : .52)) { this.st = 'act'; this.t = 0; this.did = false; this.vx = this.face * (this.kind === 'big' ? 330 : 270); sfx('whoosh', .7, .8); } }
     else if (this.st === 'act') { tg = LPOSES[this.next]; r = 55; this.vx *= Math.exp(-7 * dt); if (!this.did && this.t < .16) { const re = (this.kind === 'big' ? 150 : 124), f = (p.x - this.x) * this.face; if (f > -18 && f < re && p.y > this.y - this.h && p.y - (p.crouch ? 88 : 140) < this.y - (this.next === 'kick' ? 40 : 88)) if (p.hurt(w, this.face)) this.did = true; } if (this.t > .5) { this.st = 'walk'; this.cool = rnd(.7, 1.7); this.spot = rnd(80, 170); } }
     this.pose = ease(this.pose, tg, r, dt); this.phys(w, dt);
   }
   phys(w: World, dt: number) { const y0 = this.y; this.vy += 2400 * dt; this.x = this.st === 'enter' && (this.x < w.left || this.x > w.right) ? this.x + this.vx * dt : clamp(this.x + this.vx * dt, w.left + 20, w.right - 20); this.y += this.vy * dt; const was = this.on; this.on = false; if (this.vy >= 0) { const f = w.floorAt(this.x, y0, this.y, this.vy < 500 && y0 < -30 && w.p.y > -20 && this.st === 'walk'); if (f !== null) { if (!was && this.vy > 500) { w.fx.dust(this.x, f, 6); sfx('land', .5, .8); } this.y = f; this.vy = 0; this.on = true; } } }
+  toss(w: World): Shot { return hook.net(this.x + this.face * 40, this.y - 150, w.p.x); }
+  rig(c: Ctx) { drawRig(c, this.cop ? COP : this.hunt ? HUNT : LUCHA, this.pose, Math.floor(this.anim * 12)); }
   ko(c: Ctx) { this.cop ? mid(c, 'lp_ko', .6) : mid(c, 'l_ko'); }
   draw(c: Ctx) {
     c.save(); c.translate(this.x, this.y); c.scale(this.face, 1); const s = this.sc;
     if (this.st === 'ko') { if (this.t > 1.2 && Math.floor(this.t * 18) % 2) c.globalAlpha = .35; const k = s * 1.62; if (this.on) { c.translate(0, -34); c.scale(k, k); this.ko(c); } else { c.translate(0, -70); c.rotate(this.rot * this.face); c.scale(k, k); this.ko(c); } }
-    else { c.scale(s, s); tinted(c, '#fff', this.flash > 0 ? .85 : 0, 640, q => drawRig(q, this.cop ? COP : this.hunt ? HUNT : LUCHA, this.pose, Math.floor(this.anim * 12))); if (this.st === 'wind' || this.st === 'cast') { c.scale(this.face, 1); const u = Math.min(1, this.t * 9); txt(c, '!', 0, -700, 190 * u, '#ff4a3a'); } if (this.asleep) { c.scale(this.face, 1); const u = this.anim % 1.6 / 1.6; c.globalAlpha = 1 - u; txt(c, 'z', 100 + u * 60, -640 - u * 130, 90, '#fff'); } }
+    else { c.scale(s, s); tinted(c, '#fff', this.flash > 0 ? .85 : 0, 640, q => this.rig(q)); if (this.st === 'wind' || this.st === 'cast') { c.scale(this.face, 1); const u = Math.min(1, this.t * 9); txt(c, '!', 0, -700, 190 * u, '#ff4a3a'); } if (this.asleep) { c.scale(this.face, 1); const u = this.anim % 1.6 / 1.6; c.globalAlpha = 1 - u; txt(c, 'z', 100 + u * 60, -640 - u * 130, 90, '#fff'); } }
     c.restore();
   }
 }

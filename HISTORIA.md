@@ -23,13 +23,13 @@ Un plataformero 2D estilo Cuphead, moderno y a color, con los dibujos de Álvaro
 15. **Nivel 13 (28 de diciembre):** salvar a un gorila de la jungla, porque los Luchadores lo quieren cazar por diversión. **Nivel 14:** el villano de los tres ojos pregunta si confías en él. Si dices que no, peleas con él. Si dices que sí, te pide abrirte la frente, los tres ojos entran y Álvaro se vuelve el villano; entonces juegas con 82, le ganas a Álvaro, salen los tres ojos y todo vuelve a la normalidad.
 16. **Álvaro Malo y 82 (28 de diciembre):** pidió una imagen de Álvaro sonriendo con los tres ojos y con sangre en los ojos (`art/posters/alvaro_malo.png`, hecha con sus dibujos), y que 82 lance láser y bombas de corazones. Álvaro Malo sonríe con los ojos con sangre todo el tiempo, pero solo en el nivel 14.
 17. **Nivel 15 (28 de diciembre):** el monstruo de basura y la zarigüeya están juntos. La misión es construir una máquina para cortar al monstruo: hay que ir a un cartel, sacar un cuchillo, ponerlo en la máquina, esperar a que pase el monstruo y cortar. Si te toca, quedas eliminado. Después de jugarlo avisó que la palanca no respondía (tocaba la palanca misma; ahora funciona) y pidió 8 piezas en lugar de 3, para que sea un poquito difícil. (Cuáles son las piezas, las plataformas y que tire basura son invención nuestra.)
+18. **Nivel 16 (28 de diciembre):** hay que ayudar al ingeniero (el amarillo de sombrero negro) a construir una casa, pero los científicos intentan derrotarte. Escribió «una caza» y lo entendimos como «una casa». (Los cuatro materiales, los frascos verdes y martillar a su lado son invención nuestra.)
 
 Las redes, los sombreros y que el gorila pelee contigo son invención nuestra, y también los ataques del 14. El reloj y los tres cables del nivel 11 son invención nuestra, igual que devolverle al Rey los Luchadores a golpes. El oso, los niveles 7, 9 y 10, y los fondos y la música son invención nuestra alrededor de sus personajes; el resto es su historia.
 
 ## Pendiente
-- **Nivel 16 (28 de diciembre):** hay que ayudar al ingeniero (el amarillo con sombrero negro y punta, dibujo 8595) a construir una casa, pero los científicos intentan derrotarte.
 - **Nivel 17:** un enemigo nuevo, el payaso Yingim, que vive en una caja sorpresa (jack in the box). Su mecánica es lanzar pelotas que rebotan. Falta su dibujo.
 - **Nivel 18:** a Álvaro lo muerde un lobo y se convierte en hombre lobo, pero sigue siendo bueno y cumple su misión.
 - **Final:** el científico (el de la guitarra azul) es el guardián del villano. El hombre amarillo de cuatro brazos es la estatua del villano, y al final la misión será destruirla. Lo contará más tarde.
-- **Dibujos sin usar:** el científico de la guitarra azul, el amarillo de cuatro brazos, los cuadrados amarillos.
+- **Dibujos sin usar:** el científico de la guitarra azul, el amarillo de cuatro brazos.
 - **Sin comprobar:** nadie de este lado escuchó la música, y los niveles 5 en adelante no se probaron en un iPad de verdad, solo en pantallas simuladas.

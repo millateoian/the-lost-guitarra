@@ -255,7 +255,7 @@ def DUMP():  # level 15: Alvaro's trash monster and opossum (drawing 8607), the 
     put('t_apple',cut(P([(816,580),(850,540),(960,530),(1045,625),(1062,690),(1040,750),(945,806),(885,740),(870,670),(822,620)])),120); put('t_can',cut(P([(120,30),(180,30),(170,110),(310,95),(470,300),(240,322),(170,300),(170,170),(120,150)])),140)
 def SITE():  # level 16: the engineer (drawing 8595), the scientists (8594), the house in layers and the building lot
     i=Image.open(G+'site.jpg').convert('RGB'); bgsave('site',i.crop((int(i.width*.01),0,int(i.width*.99),int(i.height*.93))),860,82)
-    i=Image.open(G+'siground.jpg').convert('RGB'); bgsave('siground',i.crop((int(i.width*.01),int(i.height*.13),int(i.width*.99),int(i.height*.86))),240)
+    i=Image.open(G+'siground.jpg').convert('RGB'); i=i.crop((int(i.width*.01),int(i.height*.13),int(i.width*.99),int(i.height*.86))); g=np.array(i); t=g[:60]; t[t[:,:,2]>62]=(38,84,20); g[:60]=t; bgsave('siground',Image.fromarray(g),240)  # the paper between the blades of grass turns green
     k=3.584; P=lambda q:[(x*k,y*k) for x,y in q]
     ho=unkey(G+'sihouse.jpg',True); fr=unkey(G+'siframe.jpg'); W,H=ho.size; box=tuple(int(v*k) for v in (60,20,610,464)); hh=760
     def lay(key,im,keep): m=Image.new('L',(W,H),0); d=ImageDraw.Draw(m); keep(d); a=np.array(im); a[:,:,3]=np.minimum(a[:,:,3],np.array(m.filter(ImageFilter.GaussianBlur(1)))); r=Image.fromarray(a).crop(box); r=r.resize((round(r.width*hh/r.height),hh),Image.LANCZOS); r.save(f'public/img/{key}.webp',quality=86,method=6); atlas[key]=[0,0,*r.size]
