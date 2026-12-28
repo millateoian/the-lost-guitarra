@@ -1,6 +1,6 @@
 """art/cut + art/gen -> public/img/*.webp + src/atlas.json. Coordinates are the pixels of the original screenshots."""
 import json, numpy as np, cv2, os
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFilter
 from scipy import ndimage as ndi
 idx=json.load(open('art/cut/index.json')); atlas={}
 os.makedirs('public/img',exist_ok=True)
@@ -253,6 +253,32 @@ def DUMP():  # level 15: Alvaro's trash monster and opossum (drawing 8607), the 
     d.polygon(s([(860,430)]+e+[(1180,1670),(860,1670)]),fill=GR+(255,)); d.line(s(e),fill=(4,4,4,255),width=5*z,joint='curve'); bd[low]=np.array(i.resize((W,H),Image.LANCZOS))[low]
     save('t_body',Image.fromarray(bd),0,0,.62); save('t_armL',cut(aL),0,0,.62); save('t_armR',cut(ndi.binary_dilation(R,iterations=4)),0,0,.62)
     put('t_apple',cut(P([(816,580),(850,540),(960,530),(1045,625),(1062,690),(1040,750),(945,806),(885,740),(870,670),(822,620)])),120); put('t_can',cut(P([(120,30),(180,30),(170,110),(310,95),(470,300),(240,322),(170,300),(170,170),(120,150)])),140)
+def SITE():  # level 16: the engineer (drawing 8595), the scientists (8594), the house in layers and the building lot
+    i=Image.open(G+'site.jpg').convert('RGB'); bgsave('site',i.crop((int(i.width*.01),0,int(i.width*.99),int(i.height*.93))),860,82)
+    i=Image.open(G+'siground.jpg').convert('RGB'); bgsave('siground',i.crop((int(i.width*.01),int(i.height*.13),int(i.width*.99),int(i.height*.86))),240)
+    k=3.584; P=lambda q:[(x*k,y*k) for x,y in q]
+    ho=unkey(G+'sihouse.jpg',True); fr=unkey(G+'siframe.jpg'); W,H=ho.size; box=tuple(int(v*k) for v in (60,20,610,464)); hh=760
+    def lay(key,im,keep): m=Image.new('L',(W,H),0); d=ImageDraw.Draw(m); keep(d); a=np.array(im); a[:,:,3]=np.minimum(a[:,:,3],np.array(m.filter(ImageFilter.GaussianBlur(1)))); r=Image.fromarray(a).crop(box); r=r.resize((round(r.width*hh/r.height),hh),Image.LANCZOS); r.save(f'public/img/{key}.webp',quality=86,method=6); atlas[key]=[0,0,*r.size]
+    HOLES=[(178,160,311,254),(359,160,492,254),(139,335,272,420),(397,335,531,420),(294,329,377,470)]; IN=[(58,185),(80,193),(110,191),(335,53),(560,191),(592,193),(612,185)]
+    lay('h_frame',fr,lambda d:d.rectangle((0,0,W,H),fill=255))
+    def walls(d): d.polygon(P([(100,194),(335,47),(570,194),(570,470),(100,470)]),fill=255); [d.rectangle(P([(a,b),(c,e)])[0]+P([(a,b),(c,e)])[1],fill=0) for a,b,c,e in HOLES]
+    lay('h_wall',ho,walls); lay('h_open',ho,lambda d:[d.rectangle(P([(a,b),(c,e)])[0]+P([(a,b),(c,e)])[1],fill=255) for a,b,c,e in HOLES])
+    lay('h_roof',ho,lambda d:d.polygon(P(IN+[(612,0),(58,0)]),fill=255))
+    im=unkey(G+'sipaint.jpg',True)
+    def put(key,q,h): r=im.crop(tuple(int(v*k) for v in q)); r=r.crop(r.getchannel('A').getbbox()); r=r.resize((round(r.width*h/r.height),h),Image.LANCZOS); r.save(f'public/img/{key}.webp',quality=88,method=6); atlas[key]=[0,0,*r.size]
+    put('h_wood',(5,40,205,172),190); put('h_brick',(212,45,350,170),220); put('h_door',(358,30,505,180),240); put('h_tile',(510,42,655,170),220)
+    put('h_crate',(30,185,190,345),260); put('h_mixer',(258,195,405,340),280); put('h_bags',(445,220,645,332),220); put('h_plank',(288,382,655,445),76)
+    # the scientist in pieces: his own spare parts, and the angry head from the whole figure (cut with the shape of the loose head)
+    full,X,Y=get('8594_5'); full=white(full); hd,_,_=get('8594_0'); A=np.array(full); h=(np.array(hd)[:,:,3]>120).astype(np.uint8); h=ndi.binary_fill_holes(h)
+    g=np.zeros(A.shape[:2],np.float32); g[:]=(A[:,:,3]>120); T=np.array(hd)[:,:,:3].astype(np.float32); r=cv2.matchTemplate(A[:,:,:3].astype(np.float32),T,cv2.TM_SQDIFF,mask=np.dstack([h.astype(np.float32)]*3)); _,_,(mx,my),_=cv2.minMaxLoc(r); print('head at',mx,my)
+    m=np.zeros(A.shape[:2],np.uint8); hh2,ww2=h.shape; m[my:my+hh2,mx:mx+ww2]=h[:A.shape[0]-my,:A.shape[1]-mx]; o=A.copy(); o[:,:,3]=np.where(cv2.GaussianBlur(m*255,(3,3),0)>0,np.minimum(o[:,:,3],cv2.GaussianBlur(m*255,(3,3),0)),0)
+    save('sc_head',Image.fromarray(o),0,0,.6); save('sc_full',full,0,0,.6)
+    im2,x,y=get('8594_1'); save('sc_body',white(im2),0,0,.6); im2,x,y=get('8594_2'); save('sc_leg',im2,0,0,.6); im2,x,y=get('8594_3'); save('sc_arm',white(im2),0,0,.6)
+    # the engineer: body without arms, both gloves
+    en,x,y=get('8595_1'); en=white(en); 
+    save('en_body',mask(en,0,0,poly=[(-5,-5),(345,-5),(345,46),(292,48),(296,172),(236,184),(238,322),(216,326),(216,470),(160,470),(160,330),(124,336),(115,186),(62,168),(62,46),(-5,46)]),0,0,.8)
+    save('en_gl',mask(en,0,0,poly=[(-5,266),(70,266),(70,340),(-5,340)]),0,0,.8); save('en_gr',mask(en,0,0,poly=[(284,256),(359,256),(359,330),(284,330)]),0,0,.8)
+if not os.environ.get('SKIPBG') or os.environ.get('ONLY')=='site': SITE()
 if not os.environ.get('SKIPBG') or os.environ.get('ONLY')=='dump': DUMP()
 if not os.environ.get('SKIPBG') or os.environ.get('ONLY')=='jungle': JUNGLE()
 if not os.environ.get('SKIPBG') or os.environ.get('ONLY')=='bank': BANK()
