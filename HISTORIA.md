@@ -19,10 +19,11 @@ Un plataformero 2D estilo Cuphead, moderno y a color, con los dibujos de Álvaro
 11. **Escena del nivel 2:** el rojo y el azul preguntan si ese gato es normal, «porque sentimos que algo no cuadra en él». El gato se enoja y se transforma, el piso de madera vieja se rompe, todos caen a las tuberías, y el rojo y el azul mueren en el ácido.
 12. **41:** el robot gris de calavera roja es el acompañante de Fabrizio. No sale en ningún nivel, **solamente en el final**.
 13. **Nivel 9:** en el basurero cae lluvia ácida y hay que usar un paraguas. **Nivel 10:** el Gordote.
+14. **Nivel 11 (28 de diciembre):** la misión es detener una bomba en el banco; hay que llegar al final para desactivarla. **Nivel 12:** el Rey Luchador (el de la capucha, la corona y el bastón), que lanza Luchadores y llama a más Luchadores.
 
-El oso, los niveles 7, 9 y 10, y los fondos y la música son invención nuestra alrededor de sus personajes; el resto es su historia.
+El reloj y los tres cables del nivel 11 son invención nuestra, igual que devolverle al Rey los Luchadores a golpes. El oso, los niveles 7, 9 y 10, y los fondos y la música son invención nuestra alrededor de sus personajes; el resto es su historia.
 
 ## Pendiente
-- **Nivel 11:** falta que Álvaro decida qué pasa después del Gordote: ¿ya es el final con Fabrizio y 41, o hay más niveles antes?
-- **Dibujos sin usar:** el mago con capucha y bastón, el científico de la guitarra azul, el amarillo de cuatro brazos, los cuadrados amarillos, la boca de cañón con el toro coronado, el monstruo de basura y la zarigüeya.
+- **Nivel 13:** falta que Álvaro decida qué pasa después del Rey Luchador: ¿ya es el final con Fabrizio y 41, o hay más niveles antes?
+- **Dibujos sin usar:** el científico de la guitarra azul, el amarillo de cuatro brazos, los cuadrados amarillos, la boca de cañón con el toro coronado, el monstruo de basura y la zarigüeya.
 - **Sin comprobar:** nadie de este lado escuchó la música, y los niveles 5 en adelante no se probaron en un iPad de verdad, solo en pantallas simuladas.

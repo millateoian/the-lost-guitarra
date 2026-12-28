@@ -101,6 +101,15 @@ def body(key,name,col,s=.8,hood=None):
         a[y0-y:y1-y,x0-x:x1-x]=np.dstack([np.where((al<250)[:,:,None],np.array([18,8,18]),pg),al]).astype(np.uint8)
     m=cv2.medianBlur(a[:,:,:3],15); C=np.array(col); near=np.abs(m.astype(int)-C).max(2)<40; q=near&(a[:,:,3]>120)&(a[:,:,:3].min(2)>30)&(np.abs(a[:,:,:3].astype(int)-C).max(2)>8); a[q,:3]=C; save(key,Image.fromarray(a),x,y,s)
 body('red_1','8612_0',(245,0,0)); body('red_2','8584_0',(245,0,0)); body('blue_1','8612_1',(0,103,245),hood=(1300,231,1440,420)); body('blue_2','8584_1',(0,103,245)); part('stick','8584_2',.8)
+# the wrestler king: robe and staff arm apart, so that he can swing it. The robe gets its edge back where the sleeve was
+def king(n,name,arm,edge,sleeve,fix=None):
+    if fix: body('tmp',name,(75,68,107),1); q=Image.open('public/img/tmp.webp').convert('RGBA'); a,b=atlas.pop('tmp')[:2]; im,x,y=get(name); r=(a-x,b-y); im.paste(q.crop((340-r[0],330-r[1],470-r[0],580-r[1])),(340,330)); os.remove('public/img/tmp.webp')
+    else: im,x,y=get(name)
+    P=lambda q:[(x+a,y+b) for a,b in q]
+    b=mask(im,x,y,poly=rect(x-9,y-9,x+2000,y+2000),erase=P(arm)); q=b.resize((b.width*3,b.height*3)); d=ImageDraw.Draw(q); d.line([(a*3,c*3) for a,c in edge],fill=(18,8,18,255),width=15,joint='curve'); save(f'rey{n}',q.resize(b.size,Image.LANCZOS),x,y,.9)
+    r=mask(im,x,y,poly=P(arm)); q=Image.new('RGBA',(r.width*3,r.height*3)); d=ImageDraw.Draw(q); S=[(a*3,c*3) for a,c in sleeve]; d.line(S+[S[0]],fill=(18,8,18,255),width=15,joint='curve'); d.polygon(S,fill=(75,68,107,255)); q=q.resize(r.size,Image.LANCZOS); q.alpha_composite(r); save(f'rey{n}_arm',q,x,y,.9)
+king(1,'8592_0',[(-9,-9),(158,-9),(158,240),(167,285),(170,330),(173,366),(168,392),(110,400),(75,606),(-9,606)],[(170,280),(170,330),(173,370),(174,400)],[(164,300),(205,300),(205,366),(164,364)])
+king(2,'8592_1',[(-9,-9),(168,-9),(168,170),(203,266),(227,318),(243,352),(250,372),(248,386),(190,412),(201,500),(201,640),(-9,640)],[(229,316),(245,352),(254,384)],[(234,324),(268,330),(276,376),(238,388)],True)
 # --- generated art
 def unkey(p,connected=False):
     im=np.array(Image.open(p).convert('RGB')).astype(np.float32); K=np.median(im[:40].reshape(-1,3),0)
@@ -122,6 +131,7 @@ def split(src,names,h,order):
     for nm,(o,i) in zip(names,ob):
         r=im.crop((o[1].start,o[0].start,o[1].stop,o[0].stop)); r=r.crop(r.getchannel('A').getbbox()); f=h
         if nm=='m_plank': r=r.crop((0,0,r.width,round(r.height*.33)))   # only the top of the table: it hangs from ropes
+        if nm=='b_slab': r=r.crop((0,0,r.width,round(r.height*.45)))
         if nm=='j_barrel': r=r.crop((0,0,r.width,round(r.height*.52)))
         r=r.resize((round(r.width*f),round(r.height*f)),Image.LANCZOS); r.save(f'public/img/{nm}.webp',quality=88,method=6); atlas[nm]=[0,0,*r.size]
 def JAIL():
@@ -131,6 +141,11 @@ def JAIL():
     for k,t in (('mground',.2),('jground',.05)): i=Image.open(G+k+'.jpg').convert('RGB'); bgsave(k,i.crop((int(i.width*.025),int(i.height*t),int(i.width*.975),int(i.height*.97))),240)
     i=Image.open(G+'shed.jpg').convert('RGB'); bgsave('shed',i.crop((int(i.width*.03),int(i.height*.045),int(i.width*.97),int(i.height*.955))),860); split('bags.jpg',['bags'],.6,lambda o:0); split('shack.jpg',['shack'],.6,lambda o:0)
     split('mprops.jpg',['m_rock','m_crate','m_ball','m_plank'],.45,od); split('jprops.jpg',['j_cart','j_lock','j_barrel','j_beam'],.45,od); split('cage.jpg',['cage'],.6,lambda o:0)
+def BANK():  # levels 11 and 12
+    for k,m,b in (('bank',.012,.845),('ring',.012,.7)): i=Image.open(G+k+'.jpg').convert('RGB'); bgsave(k,i.crop((int(i.width*m),int(i.height*.03),int(i.width*(1-m)),int(i.height*b))),860,82)
+    for k,t,bt in (('bground',.17,.95),('rground',.245,.95)): i=Image.open(G+k+'.jpg').convert('RGB'); bgsave(k,i.crop((int(i.width*.025),int(i.height*t),int(i.width*.975),int(i.height*bt))),240)
+    a=np.array(Image.open(G+'bprops.jpg').convert('RGB')); K=np.median(a[:40].reshape(-1,3),0); H,W=a.shape[:2]; a[H//2-24:H//2+24]=K; a[:,W//2-24:W//2+24]=K; Image.fromarray(a).save('bprops_tmp.png')
+    od=lambda o:(o[0].start>H/2,o[1].start); split('../../bprops_tmp.png',['b_safe','b_gold','b_desk','b_slab'],.45,od); os.remove('bprops_tmp.png')
 if not os.environ.get('SKIPBG'):
     bgsave('wall1',unkey(G+'wall1.jpg'),760); bgsave('wall2',unkey(G+'wall2.jpg'),760)
     bgsave('sky',Image.open(G+'sky1.jpg').convert('RGB'),800)
@@ -155,6 +170,7 @@ if not os.environ.get('SKIPBG'):
     json.dump(atlas,open('src/atlas.json','w'))
 if not os.environ.get('SKIPBG') or os.environ.get('ONLY')=='jail':  # levels 5 and 6: mine, court, prison
     JAIL()
+if not os.environ.get('SKIPBG') or os.environ.get('ONLY')=='bank': BANK()
 if os.environ.get('SKIPBG'):
     old=json.load(open('src/atlas.json')); old.update(atlas); json.dump(old,open('src/atlas.json','w'))
 print({k:v for k,v in atlas.items()})
