@@ -51,9 +51,17 @@ export class Ojos extends Big {
 }
 /** the three eyes run away through the air */
 export function flyAway(c: Ctx, x: number, y: number, u: number, s: number) { for (let i = 0; i < 3; i++) { const d = i - 1; c.save(); c.translate(x + d * 60 + d * u * 260 + Math.sin(u * 9 + i * 2) * 26, y - u * u * 230 - u * 60); eye(c, i, s, Math.sin(u * 12 + i) * .4); c.restore(); } }
+/** blood running from his two eyes and from the three: [x, y, length, width], in head units. The owner asked for it all through level 14, always smiling */
+const WEEP: number[][][] = [[[-52, -166, 34, 12], [-35, -158, 88, 17], [-14, -156, 44, 12]], [[56, -142, 30, 11], [72, -136, 80, 17], [88, -144, 40, 12]], [[-112, -248, 22, 10], [-99, -246, 52, 14]], [[112, -254, 22, 10], [124, -252, 50, 14]], [[24, -240, 14, 9], [36, -240, 28, 13]]];
+function weep(c: Ctx) { c.save(); c.lineCap = c.lineJoin = 'round';
+  WEEP.forEach((L, g) => { const D = L.map(([x, y, l, w], i) => [x, y, l * (.86 + .14 * Math.sin(blink * 7 + g * 2 + i * 1.7)), w]);
+    for (const [o, q] of [[6, INK], [0, '#c40d18']] as [number, string][]) { c.fillStyle = c.strokeStyle = q; c.lineWidth = 11 + o * 2; c.beginPath(); D.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); c.stroke();
+      for (const [x, y, l, w] of D) { c.lineWidth = w + o * 2; c.beginPath(); c.moveTo(x, y); c.lineTo(x, y + l); c.stroke(); c.beginPath(); c.ellipse(x, y + l, w * .7 + o, w * .9 + o, 0, 0, 7); c.fill(); }
+      const [x, y, l, w] = D[1], u = (blink * 1.6 + g * .37) % 1; c.globalAlpha = 1 - u * u; c.beginPath(); c.ellipse(x, y + l + 14 + u * u * 190, w * .42 + o, w * .62 + o, 0, 0, 7); c.fill(); c.globalAlpha = 1; } });
+  c.restore(); }
 /** the bad Alvaro: his own body with the three eyes looking out of his forehead */
-export const BAD = { ...ALVARO, hat: (c: Ctx) => three(c) }; let blink = 0;
-export function three(c: Ctx, k = 1) { blink += .004; [[-62, -232], [66, -240], [4, -196]].forEach(([x, y], i) => { c.save(); c.translate(x, y); eye(c, i, .56 * k * (1 + Math.sin(blink * 9 + i * 2) * .04), i === 0 ? -.2 : i === 1 ? .2 : 0); c.restore(); }); }
+export const BAD = { ...ALVARO, hat: (c: Ctx) => { three(c); weep(c); } }; let blink = 0;
+export function three(c: Ctx, k = 1) { blink += .004; [[-76, -268], [88, -272], [6, -252]].forEach(([x, y], i) => { c.save(); c.translate(x, y); eye(c, i, .56 * k * (1 + Math.sin(blink * 9 + i * 2) * .04), i === 0 ? -.2 : i === 1 ? .2 : 0); c.restore(); }); }
 export class Malo extends Big {
   title = 'Álvaro Malo'; sub = 'Los Tres Ojos lo controlan'; color = '#8a1ee6'; w = 80; h = 170; marks = [.5]; tip = '¡Soy yo, 82! ¡Tengo que salvar a Álvaro!'; pose: Pose = copy(POSES.idle); run = 0; mad = false; did = false; good = false; face = -1;
   constructor(W: World) { super(W, 1000, 0, 72); }
@@ -73,7 +81,7 @@ export class Malo extends Big {
       case 'tired': this.look(); tg = copy(POSES.idle); tg.hd = 'a_worry'; tg.n[0] += Math.sin(t * 9) * 14; tg.n[1] += 26; if (t > (this.mad ? 1.2 : 1.45)) this.go('idle'); break;
       case 'dead': this.y = Math.min(0, this.y + 700 * dt); if (t < 1.8) { if (t < 1.6) this.sparks(); tg = copy(POSES.fall); tg.n[0] += Math.sin(t * 40) * 16; } else { if (!this.good) { this.good = true; w.fx.poof(this.x, -190, 140, '#ff9afc'); sfx('poof', 1.3); w.impact(.08, 20); w.fx.add({ k: 'word', x: this.x, y: -260, vy: -40, d: 1, r: 54, s: '¡PLOP!', col: '#ff9afc' }); } { const q = p.x - (p.x > R / 2 ? 170 : -170); this.x += (q - this.x) * (1 - Math.exp(-4 * dt)); } this.look(); tg = copy(POSES.idle); tg.hd = t < 3.4 ? 'a_worry' : 'a_grin'; if (t > 3.9) this.over = true; } break;
     }
-    const m = lerpPose(this.pose, tg, 1 - Math.exp(-r * dt)); m.hd = tg.hd; m.bflip = tg.bflip; this.pose = m;
+    const m = lerpPose(this.pose, tg, 1 - Math.exp(-r * dt)); m.hd = this.good ? tg.hd : 'a_grin'; m.bflip = tg.bflip; this.pose = m;
   }
   draw(c: Ctx) { c.save(); c.translate(this.x, this.y); c.scale(this.face * .235, .235); tinted(c, '#fff', this.flash > 0 ? .7 : 0, 760, q => drawRig(q, this.good ? ALVARO : BAD, this.pose, Math.floor(this.time * 12))); c.restore();
     if (this.st === 'tired') for (let i = 0; i < 3; i++) { const a = this.t * 5 + i * 2.1; star(c, this.x + Math.cos(a) * 60, this.y - 262 + Math.sin(a) * 14, 13, 5, a, '#ffd83a', .45, 4); }
