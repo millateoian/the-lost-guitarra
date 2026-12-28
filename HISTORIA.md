@@ -30,7 +30,7 @@ Las redes, los sombreros y que el gorila pelee contigo son invención nuestra, y
 ## Pendiente
 - **Niveles 15 y 16, ya jugados:** la palanca funciona en su tableta, las 8 piezas están bien de dificultad y le gustó la casa del ingeniero. No cambiarlos.
 - **Nivel 17:** el payaso Yingim, un jefe normal, en un circo. Sale de una caja sorpresa (jack in the box) y lanza pelotas que rebotan. Álvaro no lo va a dibujar: lo hacemos nosotros en su estilo.
-- **Nivel 18:** Álvaro está en un bosque, un lobo lo muerde y se transforma en un hombre lobo de pelo marrón y fuerte. Sigue siendo bueno y cumple su misión.
+- **Nivel 18:** Álvaro está en un bosque, un lobo lo muerde y se transforma en un hombre lobo de pelo marrón, fuerte y sin remera. Sigue siendo bueno y cumple su misión.
 - **Final:** el científico (el de la guitarra azul) es el guardián del villano. El hombre amarillo de cuatro brazos es la estatua del villano, y al final la misión será destruirla. Lo contará más tarde.
 - **Dibujos sin usar:** el científico de la guitarra azul, el amarillo de cuatro brazos.
 - **Sin comprobar:** nadie de este lado escuchó la música, y los niveles 5 en adelante no se probaron en un iPad de verdad, solo en pantallas simuladas.

@@ -1,7 +1,7 @@
 // The walking levels as data: scenery, platforms, brawls and tips. Bosses live in boss.ts and bosses.ts.
 export type Prop = [k: string, x: number, s: number, flip?: boolean]; export type Ledge = [k: string, x: number, y: number, w: number];
 export type Walk = { name: string; bg: string; ground: string; dust: string; icon: string; foes: string; props: Prop[]; ledges: Ledge[]; brawls: { x: number; n: number; max: number; kinds: string[]; last?: string }[]; loose: [number, number, string][]; heart: [number, number]; tips: [number, string, string][]; gate?: [string, string, string]; rain?: boolean };
-export const LEVELS = 16, END = 6900, CHECKS = [170, 1750, 3150, 4650];
+export const LEVELS = 18, END = 6900, CHECKS = [170, 1750, 3150, 4650];
 /** [how far the prop's walkable top is below its picture top, side inset] */
 export const TOP: Record<string, [number, number]> = { dumpster: [8, 26], t_fridge: [4, 10], t_tyres: [16, 18], t_plank: [4, 10], h_crate: [12, 12], h_bags: [22, 60], h_mixer: [20, 60], h_plank: [18, 14], trashcan: [14, 14], crates2: [5, 16], d_block: [9, 14], d_col: [12, 26], d_pot: [8, 6], p_barrel: [12, 12], p_barrel2: [12, 12], p_cube: [16, 14], p_wash: [10, 12], c_bags: [6, 14], c_crate: [22, 14], c_hay: [6, 22], awning: [8, 25], balcony: [10, 10], plank: [12, 10], d_slab: [9, 14], p_beam: [10, 10], f_stump: [12, 24], f_rock: [10, 28], f_logs: [10, 26], f_log: [24, 12], c_plank: [0, 12], m_rock: [14, 22], m_crate: [10, 12], m_plank: [10, 16], j_cart: [10, 14], j_lock: [10, 12], j_barrel: [8, 8], j_beam: [8, 14], b_safe: [18, 14], b_desk: [18, 14], b_slab: [4, 12], g_block: [14, 16], g_box: [16, 12], g_plank: [14, 10] };
 export const WALKS: Record<number, Walk> = {
@@ -56,11 +56,18 @@ WALKS[16] = { name: 'Una casa para el ingeniero', bg: 'site', ground: 'siground'
     props: [['h_crate', 330, .5], ['h_bags', 860, .52], ['h_mixer', 1960, .46], ['h_crate', 2270, .5, true]],
     ledges: [['h_plank', 440, -272, 330], ['h_plank', 2360, -272, 340]], brawls: [], loose: [], heart: [2590, -330],
     tips: [[0, 'r_happy', '¡Hay que ayudar al ingeniero a construir su casa!'], [171, 'r_ok', '¡Sigue la flecha! Primero, trae la madera.']] };
-export const NAMES: Record<number, string> = { 2: 'EL PEJELAGARTO', 4: 'EL GUARDIÁN CONEJO', 8: 'EL ESPÍRITU DE LA ARENA', 10: 'EL GORDOTE RADIACTIVO', 12: 'EL REY LUCHADOR', 14: 'LOS TRES OJOS', 114: 'ÁLVARO MALO' };
+WALKS[18] = { name: 'El hombre lobo', bg: 'moonwood', ground: 'wground', dust: 'rgba(120,150,255,.1)', icon: 'l_head', foes: 'enemigos',
+    props: [['f_stump', 590, .44], ['f_logs', 1060, .47], ['f_stump', 2090, .45, true], ['f_logs', 2580, .47], ['f_rock', 3280, .46, true], ['f_stump', 3590, .45], ['f_logs', 4280, .47], ['f_rock', 4470, .5], ['f_stump', 5090, .44], ['f_logs', 5740, .47]],
+    ledges: [['f_log', 1220, -275, 330], ['f_log', 2280, -275, 340], ['f_log', 2860, -262, 320], ['f_log', 3820, -280, 370], ['f_log', 4640, -290, 330], ['f_log', 5330, -265, 340]],
+    brawls: [{ x: 900, n: 4, max: 2, kinds: ['wolf'] }, { x: 2350, n: 8, max: 4, kinds: ['norm', 'fast', 'wolf'] }, { x: 3950, n: 9, max: 5, kinds: ['norm', 'fast', 'wolf'], last: 'big' }, { x: 5500, n: 12, max: 5, kinds: ['norm', 'fast', 'wolf', 'big'], last: 'big' }],
+    loose: [[2950, 3200, 'fast'], [3250, 3500, 'norm'], [4550, 4800, 'wolf'], [4850, 5100, 'fast']], heart: [4000, -335],
+    tips: [[0, 'r_mad', '¡Hay que cruzar el bosque para seguir a Fabrizio!'], [560, 'r_mad', '¿Oíste ese aullido? ¡Son lobos! ¡Pégales cuando saltan!'], [4600, 'r_happy', '¡Eres un hombre lobo, pero sigues siendo mi amigo!']] };
+export const NAMES: Record<number, string> = { 2: 'EL PEJELAGARTO', 4: 'EL GUARDIÁN CONEJO', 8: 'EL ESPÍRITU DE LA ARENA', 10: 'EL GORDOTE RADIACTIVO', 12: 'EL REY LUCHADOR', 14: 'LOS TRES OJOS', 114: 'ÁLVARO MALO', 17: 'EL PAYASO YINGIM' };
 export const ARENA: Record<number, { bg: string; ground: string; ledge: string; at: [number, number, number][]; intro: [number, string, string][]; win: string }> = {
   8: { bg: 'temple', ground: 'dground', ledge: 'd_slab', at: [[150, -150, 260], [920, -150, 260]], intro: [[.5, '82', 'Qué templo tan silencioso… No me gusta nada.']], win: '¡Salvaste a 82!' },
   10: { bg: 'reactor', ground: 'pground', ledge: 'p_beam', at: [[190, -150, 270], [870, -150, 270]], intro: [[.4, 'Álvaro', '¿Quién hizo ese eructo?'], [1.7, '82', '¡Arriba, Álvaro! ¡Cuidado!']], win: '¡Venciste al Gordote!' },
   4: { bg: 'camp', ground: 'cground', ledge: 'c_plank', at: [[170, -152, 270], [890, -152, 270]], intro: [[.4, 'Álvaro', '¿Un ejército de zanahorias? ¿Quién manda aquí?'], [2.2, '82', '¡Él! ¡El Guardián Conejo!']], win: '¡Venciste al Guardián Conejo!' },
   14: { bg: 'lair', ground: 'laground', ledge: 'g_plank', at: [[170, -152, 270], [890, -152, 270]], intro: [[.4, 'Álvaro', '¡No confío en ti! ¡Tienes cara de tramposo!'], [2.6, '82', '¡Bien dicho! ¡Prepárate, que se enojó!']], win: '¡Venciste a los Tres Ojos!' },
+  17: { bg: 'circus', ground: 'ciground', ledge: 'h_plank', at: [[150, -152, 250], [930, -152, 250]], intro: [[.4, 'Álvaro', '¿Una caja con una manivela? ¿Qué tendrá adentro?'], [2.6, '82', '¡No la toques, Álvaro! ¡Se está moviendo sola!']], win: '¡Venciste al payaso Yingim!' },
   12: { bg: 'ring', ground: 'rground', ledge: 'b_slab', at: [[170, -152, 270], [890, -152, 270]], intro: [[.4, 'Álvaro', '¡Qué trono tan grande! ¿De quién será?'], [2.2, '82', '¡Del Rey Luchador! ¡Y viene muy enojado!']], win: '¡Venciste al Rey Luchador!' },
 };

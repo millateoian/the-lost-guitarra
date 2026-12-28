@@ -1,3 +1,4 @@
+import math
 """art/cut + art/gen -> public/img/*.webp + src/atlas.json. Coordinates are the pixels of the original screenshots."""
 import json, numpy as np, cv2, os
 from PIL import Image, ImageDraw, ImageFilter
@@ -278,10 +279,48 @@ def SITE():  # level 16: the engineer (drawing 8595), the scientists (8594), the
     en,x,y=get('8595_1'); en=white(en); 
     save('en_body',mask(en,0,0,poly=[(-5,-5),(345,-5),(345,46),(292,48),(296,172),(236,184),(238,322),(216,326),(216,470),(160,470),(160,330),(124,336),(115,186),(62,168),(62,46),(-5,46)]),0,0,.8)
     save('en_gl',mask(en,0,0,poly=[(-5,266),(70,266),(70,340),(-5,340)]),0,0,.8); save('en_gr',mask(en,0,0,poly=[(284,256),(359,256),(359,330),(284,330)]),0,0,.8)
+def CIRCUS():  # level 17 (the clown Yingim) and level 18 (the wood under the moon, the wolves, Alvaro as a werewolf)
+    i=Image.open(G+'circus.jpg').convert('RGB'); bgsave('circus',i.crop((int(i.width*.01),0,int(i.width*.99),int(i.height*.95))),860,82)
+    i=Image.open(G+'moonwood.jpg').convert('RGB'); bgsave('moonwood',i.crop((int(i.width*.03),int(i.height*.045),int(i.width*.97),int(i.height*.785))),860,82)
+    w,h=1400,240; f=Image.new('RGB',(w,h),(150,28,34)); d=ImageDraw.Draw(f); rng=np.random.RandomState(4)  # the ring floor is painted by hand: sawdust, a golden trim and stars
+    d.rectangle((0,0,w,46),fill=(226,178,92)); 
+    for _ in range(1500): x,y=rng.randint(0,w),rng.randint(5,46); d.line((x,y,x+rng.randint(-9,9),y+rng.randint(-3,4)),fill=[(246,208,128),(196,144,66),(238,192,104)][rng.randint(3)],width=2)
+    for x in range(0,w,200): d.rectangle((x,64,x+100,h),fill=(178,38,42))
+    for y,c in ((46,(18,8,18)),(52,(240,190,70)),(64,(18,8,18)),(196,(18,8,18)),(202,(240,190,70)),(214,(18,8,18))): d.rectangle((0,y,w,y+(12 if c[0]>200 else 6)),fill=c)
+    for x in range(50,w,100):
+        p=[(x+math.cos(-math.pi/2+k*math.pi/5)*(32 if k%2==0 else 14),132+math.sin(-math.pi/2+k*math.pi/5)*(32 if k%2==0 else 14)) for k in range(10)]; d.line(p+[p[0],p[1]],fill=(18,8,18),width=9,joint='curve'); d.polygon(p,fill=(255,243,214))
+    d.rectangle((0,0,w,5),fill=(18,8,18)); bgsave('ciground',f.filter(ImageFilter.GaussianBlur(.6)),240)
+    i=Image.open('public/img/fground.webp').convert('RGB'); g=np.array(i).astype(np.float32)*np.array([.52,.62,.92]); bgsave('wground',Image.fromarray(g.clip(0,255).astype(np.uint8)),240)
+    od=lambda o:(o[0].start>900,o[1].start); split('payaso.jpg',['y_open','y_throw','y_laugh','y_ko','y_box1','y_box2','y_ball','y_beach'],.5,od); split('lobos.jpg',['lo_run1','lo_run2','lo_bite','lo_ko'],.5,od)
+    for k in ('y_open','y_throw','y_laugh','y_ko','y_box1','y_box2','y_ball','y_beach','lo_run1','lo_run2','lo_bite','lo_ko'):  # drop the bits of the neighbours
+        a=np.array(Image.open(f'public/img/{k}.webp').convert('RGBA')); lab,n=ndi.label(a[:,:,3]>20); z=np.bincount(lab.ravel()); z[0]=0; a[lab!=z.argmax(),3]=0; Image.fromarray(a).save(f'public/img/{k}.webp',quality=88,method=6)
+    for k in ('y_open','y_throw','y_laugh','y_ko'):  # his own hair colour: hot pink
+        a=np.array(Image.open(f'public/img/{k}.webp').convert('RGBA')).astype(np.float32); m=(a[:,:,1]-a[:,:,0]>25)&(a[:,:,2]-a[:,:,0]>20); l=a[:,:,1:3].max(2)/178; a[m,:3]=(np.array([255,96,170])*l[m][:,None]).clip(0,255); Image.fromarray(a.astype(np.uint8)).save(f'public/img/{k}.webp',quality=88,method=6)
+    # Alvaro's own drawings with brown fur, ears and yellow eyes: (centre x, centre y, radius, where up is) of the head, in parts of the picture
+    J=json.load(open('src/atlas.json')); HEAD=(.5,.5,.47,-90); W={'a_head':HEAD,'a_grin':HEAD,'a_punch':HEAD,'a_worry':HEAD,'a_mad':HEAD,'a_angry':HEAD,'a_boot':None,'a_hurt':(.2,.34,.19,-146),'a_ko':(.675,.38,.17,-90),'a_win':(.41,.22,.29,-93),'a_super':(.78,.3,.2,-115)}
+    for k,hd in W.items():
+        im=Image.open(f'public/img/{k}.webp').convert('RGBA'); a=np.array(im).astype(np.float32); r,g,b=a[:,:,0].copy(),a[:,:,1].copy(),a[:,:,2].copy(); H0,W0=r.shape
+        tan=(r>g)&(g>b)&(r-b>28); org=tan&(b<r*.2); pur=(b>r)&(r>g)&(b-g>30); a[tan,:3]=np.stack([r*.62,g*.52,b*.5],2)[tan]; a[org,:3]=(np.array([120,74,40])*(r/242)[:,:,None])[org]; a[pur,:3]=(np.array([150,98,54])*(b/230)[:,:,None])[pur]
+        if hd and k!='a_ko':
+            wh=(r>195)&(g>195)&(b>185)&(a[:,:,3]>200); lab,n=ndi.label(wh); lim={'a_win':.22,'a_super':.36,'a_punch':.68}.get(k,.55)
+            for q,o in enumerate(ndi.find_objects(lab)):
+                if (o[0].start+o[0].stop)/2/H0<lim: z=lab==q+1; a[z,:3]=np.array([255,226,92])
+        im=Image.fromarray(a.clip(0,255).astype(np.uint8)); pad=0
+        if hd:
+            u=J[k]; R=hd[2]*W0; pad=int(R*.75); big=Image.new('RGBA',(W0+2*pad,H0+2*pad)); d=ImageDraw.Draw(big); X,Y=hd[0]*W0+pad,hd[1]*H0+pad; A0=math.radians(hd[3]); pt=lambda an,q:(X+math.cos(A0+math.radians(an))*R*q,Y+math.sin(A0+math.radians(an))*R*q); lw=max(4,int(R*.075))
+            for s in (-1,1):
+                for an,wd,ln,inner in ((36,19,1.62,1),(98,13,1.24,0),(122,13,1.2,0)):
+                    t=[pt(s*(an-wd),.86),pt(s*(an+3),ln),pt(s*(an+wd),.86)]; d.line(t,fill=(6,4,6,255),width=lw*2,joint='curve'); d.ellipse((t[1][0]-lw,t[1][1]-lw,t[1][0]+lw,t[1][1]+lw),fill=(6,4,6,255))
+                for an,wd,ln,inner in ((36,19,1.62,1),(98,13,1.24,0),(122,13,1.2,0)):
+                    d.polygon([pt(s*(an-wd),.86),pt(s*(an+3),ln),pt(s*(an+wd),.86)],fill=(134,88,48,255))
+                    if inner: d.polygon([pt(s*(an-wd*.45),.9),pt(s*(an+2),ln*.86),pt(s*(an+wd*.5),.9)],fill=(214,140,120,255))
+            big.alpha_composite(im,(pad,pad)); im=big
+        n='w'+k[1:]; im.save(f'public/img/{n}.webp',quality=90,method=6); q=J[k]; z=pad*q[2]/W0; atlas[n]=[q[0]-z,q[1]-z,q[2]+2*z,q[3]+2*z]
 if not os.environ.get('SKIPBG') or os.environ.get('ONLY')=='site': SITE()
 if not os.environ.get('SKIPBG') or os.environ.get('ONLY')=='dump': DUMP()
 if not os.environ.get('SKIPBG') or os.environ.get('ONLY')=='jungle': JUNGLE()
 if not os.environ.get('SKIPBG') or os.environ.get('ONLY')=='bank': BANK()
+if not os.environ.get('SKIPBG') or os.environ.get('ONLY')=='circus': CIRCUS()
 if os.environ.get('SKIPBG'):
     old=json.load(open('src/atlas.json')); old.update(atlas); json.dump(old,open('src/atlas.json','w'))
 print({k:v for k,v in atlas.items()})
