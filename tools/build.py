@@ -217,6 +217,43 @@ def JUNGLE():  # level 13
     a=np.array(Image.open(G+'jupaint.jpg').convert('RGB')); K=np.median(a[:30,:300].reshape(-1,3),0); a[ndi.binary_dilation(a.min(2)>238,iterations=5)]=K; Image.fromarray(a).save('ju_tmp.png')
     split('../../ju_tmp.png',['g_block','g_cage','g_box','g_plank'],.6,lambda o:(o[0].start>a.shape[0]*.5,o[1].start)); os.remove('ju_tmp.png')
     split('gorila.jpg',['g_sad','g_happy','g_hit'],.55,lambda o:o[1].start)
+def DUMP():  # level 15: Alvaro's trash monster and opossum (drawing 8607), the dump and the machine
+    i=Image.open(G+'dump.jpg').convert('RGB'); bgsave('dump',i.crop((int(i.width*.01),0,int(i.width*.99),int(i.height*.86))),860,82)
+    i=Image.open(G+'duground.jpg').convert('RGB'); bgsave('duground',i.crop((int(i.width*.01),int(i.height*.085),int(i.width*.99),int(i.height*.98))),240)
+    im=np.array(unkey(G+'dupaint.jpg',True)); k=1.0845
+    def put(key,r,h): r=r.crop(r.getchannel('A').getbbox()); r=r.resize((round(r.width*h/r.height),h),Image.LANCZOS); r.save(f'public/img/{key}.webp',quality=88,method=6); atlas[key]=[0,0,*r.size]
+    def warp(q,w,h): return Image.fromarray(cv2.warpPerspective(im,cv2.getPerspectiveTransform(np.float32([(x*k,y*k) for x,y in q]),np.float32([(0,0),(w,0),(w,h),(0,h)])),(w,h),flags=cv2.INTER_AREA))
+    crop=lambda x0,y0,x1,y1: Image.fromarray(im[int(y0*k):int(y1*k),int(x0*k):int(x1*k)])
+    put('t_fridge',warp([(283,938),(546,903),(538,1452),(284,1548)],260,560).rotate(90,expand=True),200); put('t_beam',warp([(1563,186),(2136,80),(2136,238),(1563,308)],640,120),110)   # the painter drew them at an angle: straightened here
+    put('t_post',warp([(1992,252),(2124,240),(2124,948),(1992,934)],96,520),480); put('t_plank',warp([(1493,1434),(2148,1258),(2148,1284),(1493,1478)],660,42),42)
+    put('t_gear',crop(40,90,610,780),300); put('t_motor',crop(640,180,1195,690),230); put('t_knife',crop(1230,100,1490,870).rotate(90,expand=True),190); put('t_tyres',crop(650,990,1115,1545),300); im[int(1290*k):,int(1470*k):]=0; put('t_sign',crop(1150,940,1570,1575),480)
+    pg=np.array(Image.open('art/capturas/IMG_8607.PNG').convert('RGB'))
+    # the opossum
+    x0,y0=1190,960; a=pg[y0:1210,x0:1940].copy(); q=np.zeros(a.shape[:2],np.uint8); q[:,482:489]=255; a=cv2.inpaint(a,q,3,cv2.INPAINT_TELEA); H,W=a.shape[:2]
+    P=[(1217,1122),(1250,1080),(1285,1030),(1310,1008),(1350,1015),(1420,993),(1500,986),(1580,1000),(1640,1025),(1690,1050),(1790,1072),(1870,1085),(1910,1078),(1908,1090),(1860,1094),(1780,1084),(1690,1070),(1648,1105),(1640,1130),(1672,1155),(1668,1166),(1600,1140),(1560,1138),(1525,1150),(1500,1182),(1460,1187),(1458,1175),(1478,1160),(1450,1140),(1400,1140),(1340,1155),(1290,1165),(1245,1168),(1243,1155),(1300,1135),(1280,1125),(1225,1131)]
+    i=Image.new('L',(W,H),0); ImageDraw.Draw(i).polygon([(x-x0,y-y0) for x,y in P],fill=255); m=np.array(i)>0; g=np.where(ndi.binary_erosion(m,iterations=7),1,np.where(~ndi.binary_dilation(m,iterations=7),0,np.where(m,3,2))).astype(np.uint8)
+    cv2.grabCut(cv2.cvtColor(a,cv2.COLOR_RGB2BGR),g,None,np.zeros((1,65)),np.zeros((1,65)),6,cv2.GC_INIT_WITH_MASK); m=(g&1)>0
+    pale=(a.min(2)>222)|((np.abs(a.astype(int)-51).max(2)<10)&(np.arange(W)>488)); l,n=ndi.label(pale|~m); ed=set(l[~m&~pale])|set(l[~m]); m&=~(np.isin(l,list(ed-{0}))&pale); l,n=ndi.label(m); m=l==np.argmax(np.bincount(l.ravel())[1:])+1
+    al=cv2.GaussianBlur(cv2.erode(np.where(m,255,0).astype(np.uint8),np.ones((2,2),np.uint8)),(3,3),0); save('t_opo',Image.fromarray(np.dstack([a,al])),0,0,.5)
+    # the monster: body and both arms apart, so that they can swing
+    a=pg[300:1200,530:1240].copy(); H,W=a.shape[:2]
+    def P(q): i=Image.new('L',(W,H),0); ImageDraw.Draw(i).polygon([(x/2,y/2) for x,y in q],fill=255); return np.array(i)>0
+    q=np.zeros((H,W),np.uint8); q[175:186,62:640]=255; a=cv2.inpaint(a,q,4,cv2.INPAINT_TELEA)
+    A=a.astype(int); mx=A.max(2); flat=np.abs(A-51).max(2)<9; free=~((mx<85)&~flat); l,n=ndi.label(free); ed=(set(l[0])|set(l[-1])|set(l[:,0])|set(l[:,-1])|{l[450,180]})-{0}; m=~np.isin(l,list(ed)); l,n=ndi.label(m); m=l==l[600,300]
+    m|=P([(125,138),(138,60),(158,38),(174,48),(166,95),(155,115),(200,110),(270,130),(308,98),(420,205),(468,298),(400,330),(240,330),(232,310),(250,297),(182,293),(175,262),(203,200),(212,172),(165,168),(135,146)])&~(np.abs(A-49).max(2)<11)
+    m|=P([(140,790),(310,790),(310,1190),(136,1190)])|P([(780,206),(860,222),(1180,316),(1255,345),(1255,430),(780,430)])|ndi.binary_closing((A[:,:,2]-A[:,:,0]>35)&P([(30,1330),(215,1330),(215,1620),(30,1620)]),iterations=3)
+    m|=P([(1235,1022),(1258,985),(1275,1012),(1330,1012),(1368,1045),(1378,1090),(1382,1130),(1358,1165),(1340,1205),(1333,1257),(1245,1258),(1195,1222),(1170,1195)])
+    al=cv2.GaussianBlur(np.where(m,255,0).astype(np.uint8),(3,3),0).astype(float); top=P([(780,160),(1200,160),(1200,320),(1180,316),(860,222),(780,206)])&~m; al=np.where(top,np.maximum(al,np.clip((mx-62)/95,0,1)*255),al); a[top]=np.maximum(a[top],175)
+    GR=tuple(int(q) for q in np.median(a[600:700,250:300].reshape(-1,3),0)); RG=np.dstack([a,al]).astype(np.uint8)
+    aL=P([(0,700),(132,700),(250,770),(366,800),(362,900),(355,1040),(370,1200),(440,1390),(482,1500),(458,1660),(455,1800),(0,1800)])
+    R=P([(1048,470),(1080,600),(1080,760),(1050,810),(1041,1120),(975,1250),(972,1350),(935,1400),(945,1455),(1004,1462),(988,1525),(1028,1545),(1034,1580),(1100,1616),(1178,1580),(1200,1560),(1275,1490),(1330,1565),(1420,1565),(1420,400),(1180,400)])
+    def cut(q): o=RG.copy(); o[:,:,3]=np.where(q,o[:,:,3],0); return Image.fromarray(o)
+    bd=RG.copy(); bd[:,:,3]=np.where(aL&~P([(100,600),(420,600),(372,830),(300,850),(170,820),(134,740)]),0,bd[:,:,3]); low=ndi.binary_dilation(R,iterations=8)&P([(880,830),(1420,830),(1420,1800),(880,1800)]); z=3
+    i=Image.new('RGBA',(W*z,H*z)); d=ImageDraw.Draw(i); s=lambda q:[(x/2*z,y/2*z) for x,y in q]; e=[(1262,430),(1270,700),(1255,900),(1230,1100),(1205,1300),(1190,1480),(1182,1585),(1200,1620)]
+    d.polygon(s([(860,430)]+e+[(1180,1670),(860,1670)]),fill=GR+(255,)); d.line(s(e),fill=(4,4,4,255),width=5*z,joint='curve'); bd[low]=np.array(i.resize((W,H),Image.LANCZOS))[low]
+    save('t_body',Image.fromarray(bd),0,0,.62); save('t_armL',cut(aL),0,0,.62); save('t_armR',cut(ndi.binary_dilation(R,iterations=4)),0,0,.62)
+    put('t_apple',cut(P([(816,580),(850,540),(960,530),(1045,625),(1062,690),(1040,750),(945,806),(885,740),(870,670),(822,620)])),120); put('t_can',cut(P([(120,30),(180,30),(170,110),(310,95),(470,300),(240,322),(170,300),(170,170),(120,150)])),140)
+if not os.environ.get('SKIPBG') or os.environ.get('ONLY')=='dump': DUMP()
 if not os.environ.get('SKIPBG') or os.environ.get('ONLY')=='jungle': JUNGLE()
 if not os.environ.get('SKIPBG') or os.environ.get('ONLY')=='bank': BANK()
 if os.environ.get('SKIPBG'):
