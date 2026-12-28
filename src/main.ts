@@ -19,7 +19,7 @@ let cage: Cage | null = null, pres: President | null = null, coll: Collapse | nu
 let trust = false; // level 14: did he say yes to the Three Eyes?
 let falls = 0; // knock-outs in a row on this level: each one gives an extra heart, up to 3
 /** put an enemy in the world by its short name */
-function foe(k: string, x: number, y = 0, asleep = false) { if (['bot', 'dyn', 'gun', 'bat', 'par'].includes(k)) { if (k === 'par') { y = -760; x = clamp(x, w.left + 80, w.right - 80); } if (k === 'bot' || k === 'bat') y = -250; w.targets.push(new Mob(x, y, k)); } else if (level === 18) w.targets.push(new Zombi(x, 0, k, y < 0)); else { const cop = k.startsWith('cop'); w.targets.push(new Luchador(x, y, cop ? k.slice(3) || 'norm' : k, asleep, cop, level === 13)); } }
+function foe(k: string, x: number, y = 0, asleep = false) { if (['bot', 'dyn', 'gun', 'bat', 'par'].includes(k)) { if (k === 'par') { y = -760; x = clamp(x, w.left + 80, w.right - 80); } if (k === 'bot' || k === 'bat') y = -250; const m = new Mob(x, y, k); m.tox = level === 9; w.targets.push(m); } else if (level === 18) w.targets.push(new Zombi(x, 0, k, y < 0)); else { const cop = k.startsWith('cop'); w.targets.push(new Luchador(x, y, cop ? k.slice(3) || 'norm' : k, asleep, cop, level === 13)); } }
 function start(l: number, fresh = true) {
   falls = fresh ? 0 : falls + 1;
   level = l; scene = 'game'; sct = 0; gt = 0; over = 0; done = 0; paused = false; talk = null; boss = null; zone = null; if (fresh) check = 0; const picks = fresh ? 0 : w?.picks || 0;

@@ -70,8 +70,15 @@ part('p_ball','8587_0',.85); part('p_full','8586_0',.7); part('c_1','8585_0',.7)
 # --- worlds 2-4
 def white(im):
     a=np.array(im); f=ndi.binary_fill_holes(a[:,:,3]>110)&(a[:,:,3]<200); al=a[:,:,3:4]/255.; a[f]=np.dstack([a[:,:,:3]*al+250*(1-al),np.full(al.shape,255)])[f]; return Image.fromarray(a.astype(np.uint8))
+def fillmask():  # the sand spirit wears 82 as a mask: his white shell had a see-through hole at the bottom (Alvaro asked to fill it)
+    for k,pts in dict(s_2=[(57,125)],s_3=[(64,68),(98,81)]).items():
+        f=f'public/img/{k}.webp'; a=np.array(Image.open(f).convert('RGBA')); lab,_=ndi.label(a[:,:,3]<140); m=np.zeros(lab.shape,bool)
+        for x,y in pts:
+            if lab[y,x] and (lab==lab[y,x]).sum()<6000: m|=lab==lab[y,x]
+        g=ndi.binary_dilation(m,iterations=2); u=a[:,:,3:]/255.; b=a.copy(); b[:,:,:3]=(a[:,:,:3]*u+240*(1-u)).round(); b[:,:,3]=255; a[g]=b[g]; Image.fromarray(a).save(f,quality=92,method=4); print(k,m.sum())
 part('s_1','xsp1_0',.85); part('s_2','xsp2_0',.85); 
 im,x,y=get('xsp3_0'); q=Image.new('RGBA',(im.width+20,im.height)); q.paste(im.crop((0,0,1753-x,im.height)),(0,0)); d=ImageDraw.Draw(q); e=[(1753-x+int(17*np.sin(t)),int(1076-y-37*np.cos(t))) for t in np.linspace(0,np.pi,24)]; d.polygon(e,fill=(128,125,0,255)); d.line(e,fill=(0,0,0,255),width=7,joint='curve'); save('s_3',q,x,y,.85)  # the drawing runs off the page here: close the shape
+fillmask()
 im,x,y=get('8603_3')
 gA=[(705,930),(780,890),(850,850),(925,858),(946,893),(925,925),(903,935),(895,960),(880,995),(830,1010),(800,1045),(705,1045)]
 gB=[(1314,892),(1336,864),(1400,865),(1470,925),(1540,955),(1540,1055),(1440,1055),(1370,1010),(1345,960),(1320,918)]
