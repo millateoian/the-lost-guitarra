@@ -145,7 +145,10 @@ def BANK():  # levels 11 and 12
     for k,m,b in (('bank',.012,.845),('ring',.012,.7)): i=Image.open(G+k+'.jpg').convert('RGB'); bgsave(k,i.crop((int(i.width*m),int(i.height*.03),int(i.width*(1-m)),int(i.height*b))),860,82)
     for k,t,bt in (('bground',.17,.95),('rground',.245,.95)): i=Image.open(G+k+'.jpg').convert('RGB'); bgsave(k,i.crop((int(i.width*.025),int(i.height*t),int(i.width*.975),int(i.height*bt))),240)
     a=np.array(Image.open(G+'bprops.jpg').convert('RGB')); K=np.median(a[:40].reshape(-1,3),0); H,W=a.shape[:2]; a[H//2-24:H//2+24]=K; a[:,W//2-24:W//2+24]=K; Image.fromarray(a).save('bprops_tmp.png')
-    od=lambda o:(o[0].start>H/2,o[1].start); split('../../bprops_tmp.png',['b_safe','b_gold','b_desk','b_slab'],.45,od); os.remove('bprops_tmp.png')
+    od=lambda o:(o[0].start>H/2,o[1].start); split('../../bprops_tmp.png',['b_1','b_2','b_3','b_slab'],.45,od); os.remove('bprops_tmp.png')
+    split('bpaint.jpg',['b_vault','b_safe','b_bomb','b_desk','b_4','b_panel'],.6,od)  # painted like the background (the owner's wish); the pile of gold is not used
+    for k in ('b_1','b_2','b_3','b_4'): atlas.pop(k); os.remove(f'public/img/{k}.webp')
+    i=Image.open('public/img/b_bomb.webp').transpose(Image.ROTATE_90); i.save('public/img/b_bomb.webp',quality=90,method=6); atlas['b_bomb']=[0,0,*i.size]
 if not os.environ.get('SKIPBG'):
     bgsave('wall1',unkey(G+'wall1.jpg'),760); bgsave('wall2',unkey(G+'wall2.jpg'),760)
     bgsave('sky',Image.open(G+'sky1.jpg').convert('RGB'),800)
