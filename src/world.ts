@@ -1,7 +1,8 @@
-import { umbrella } from './rain'; import { Ctx, part, tinted, size, mid } from './assets';
+import { mesh, safari } from './hunt'; import { umbrella } from './rain'; import { Ctx, part, tinted, size, mid, box } from './assets';
 import { ALVARO, LUCHA, COP, POSES, LPOSES, Pose, lerpPose, copy, runPose, drawRig } from './rig';
 import { Fx, rnd, clamp, pick, star, pua, heart, txt, INK } from './fx';
 import * as I from './input'; import { sfx } from './audio';
+export const hook = {} as { net: (x: number, y: number, tx: number) => Shot }; // set by jungle.ts, which needs this file first
 export type Plat = { x: number; y: number; w: number };
 export interface Target { x: number; y: number; w: number; h: number; alive: boolean; hit(dmg: number, dir: number, launch: boolean, w: World, px: number, py: number): boolean }
 export class World {
@@ -12,6 +13,7 @@ export class World {
 const ease = (cur: Pose, tgt: Pose, r: number, dt: number) => { const o = lerpPose(cur, tgt, 1 - Math.exp(-r * dt)); o.hd = tgt.hd; o.bflip = tgt.bflip; return o; };
 const breathe = (b: Pose, t: number, a = 7, sp = 4.2) => { const o = copy(b), s = Math.sin(t * sp) * a, q = Math.sin(t * sp - .7) * a; o.p[1] += s * .5; o.n[1] += s; o.bh[1] += q * 1.3; o.fh[1] += q * 1.5; o.be[1] += q; o.fe[1] += q; o.h += Math.sin(t * sp - .4) * 1.5; return o; };
 const COWER: Pose = { ...LPOSES.idle, p: [0, -170], n: [10, -320], h: 10, bh: [-70, -620], be: [-190, -430], fh: [110, -620], fe: [215, -420], bk: [-90, -100], fk: [96, -100] }; // hands over the head: it rains acid
+export const HUNT = { ...LUCHA, hat: (c: Ctx) => { const b = box('l_head'); c.save(); c.translate(b[0] - 572 + b[2] / 2, b[1] - 860 + b[3] * .09); c.rotate(-.06); safari(c, b[2] * .86); c.restore(); } };
 type Atk = { n: string; total: number; w: number; on: number; off: number; dmg: number; reach: number; up: number; wp: string; pose: string; launch?: boolean; snd: string };
 const ATK: Record<string, Atk> = {
   p1: { n: 'p1', total: .25, w: .045, on: .05, off: .15, dmg: 1, reach: 118, up: 175, wp: 'windup', pose: 'punch', snd: 'whoosh' }, p2: { n: 'p2', total: .25, w: .045, on: .05, off: .15, dmg: 1, reach: 122, up: 175, wp: 'windup', pose: 'punch2', snd: 'whoosh' },
@@ -19,7 +21,7 @@ const ATK: Record<string, Atk> = {
   k: { n: 'k', total: .42, w: .11, on: .11, off: .25, dmg: 2, reach: 138, up: 180, wp: 'kickw', pose: 'kick', snd: 'whoosh' }, air: { n: 'air', total: .42, w: .04, on: .05, off: .38, dmg: 2, reach: 120, up: 170, wp: 'jump', pose: 'airkick', snd: 'whoosh' },
 };
 export class Player {
-  x = 150; y = 0; vx = 0; vy = 0; face = 1; on = true; hp = 5; maxHp = 5; meter = 0; inv = 0; st = 'norm'; t = 0; a: Atk | null = null; combo = 0; comboT = 0; seen = new Set<Target>(); pose = copy(POSES.idle); run = 0; coy = 0; cd = 0; sq = 0; drop = 0; airDash = true; flash = 0; ghosts: { x: number; y: number; f: number; p: Pose; t: number }[] = []; ctl = true; anim = 0; god = false; airA = true; fling = false; chill = 0; poison = 0; poisonT = 0; umb = false; umbK = 0;
+  x = 150; y = 0; vx = 0; vy = 0; face = 1; on = true; hp = 5; maxHp = 5; meter = 0; inv = 0; st = 'norm'; t = 0; a: Atk | null = null; combo = 0; comboT = 0; seen = new Set<Target>(); pose = copy(POSES.idle); run = 0; coy = 0; cd = 0; sq = 0; drop = 0; airDash = true; flash = 0; ghosts: { x: number; y: number; f: number; p: Pose; t: number }[] = []; ctl = true; anim = 0; god = false; airA = true; fling = false; chill = 0; poison = 0; poisonT = 0; umb = false; umbK = 0; net = 0; /* caught in a hunter's net */
   get crouch() { return this.on && I.st.y > .5 && this.st === 'norm' && this.ctl && Math.abs(I.st.x) < .5; }
   hurt(w: World, dir: number) {
     if (this.inv > 0 || this.st === 'super' || this.st === 'dead' || this.st === 'win' || !this.ctl || this.god) return false;
@@ -30,7 +32,7 @@ export class Player {
   /** green carrot: three hearts go one by one; picking up a heart cures him */
   sick(w: World) { this.poisonT = 2; if (this.god) { this.poison--; return; } if (this.hp <= 1) { this.inv = 0; if (this.hurt(w, 0)) this.poison = 0; else this.poisonT = .3; return; } this.poison--; this.hp--; this.flash = .15; sfx('hurt', .8, .8); for (let i = 0; i < 6; i++) w.fx.add({ x: this.x + rnd(-30, 30), y: this.y - rnd(20, 140), vx: 0, vy: -90, r: rnd(6, 13), d: .7, col: '#7fe04a' }); }
   update(w: World, dt: number) {
-    this.anim += dt; this.chill -= dt; const ice = this.chill > 0; this.t += ice && this.a ? dt * .5 : dt; if (this.poison > 0 && this.ctl && this.st !== 'dead' && (this.poisonT -= dt) <= 0) this.sick(w); this.inv -= dt; this.cd -= dt; this.comboT -= dt; this.flash -= dt; this.drop -= dt; this.sq *= Math.exp(-14 * dt); const ix = this.ctl ? I.st.x : 0, free = this.st === 'norm' && this.ctl; this.umb = w.umb && free && !this.a && I.held('umb'); this.umbK += ((this.umb ? 1 : 0) - this.umbK) * (1 - Math.exp(-22 * dt));
+    this.anim += dt; this.chill -= dt; if (this.net > 0) { this.net -= dt; if (this.ctl && (I.hit('punch') || I.hit('kick') || I.hit('jump') || I.hit('dash'))) { this.net -= .45; this.sq = .14; sfx('hit', .5, 1.7); } if (this.net <= 0) { w.fx.poof(this.x, this.y - 80, 60, '#e8cf94'); sfx('poof', .6, 1.4); } } const ice = this.chill > 0; this.t += ice && this.a ? dt * .5 : dt; if (this.poison > 0 && this.ctl && this.st !== 'dead' && (this.poisonT -= dt) <= 0) this.sick(w); this.inv -= dt; this.cd -= dt; this.comboT -= dt; this.flash -= dt; this.drop -= dt; this.sq *= Math.exp(-14 * dt); const ix = this.ctl ? I.st.x : 0, free = this.st === 'norm' && this.ctl && this.net <= 0; this.umb = w.umb && free && !this.a && I.held('umb'); this.umbK += ((this.umb ? 1 : 0) - this.umbK) * (1 - Math.exp(-22 * dt));
     this.coy = this.on ? .1 : this.coy - dt; if (this.on) { this.airDash = true; this.airA = true; }
     if (free) {
       if (I.hit('super') && this.meter >= 5) { this.meter = 0; this.st = 'super'; this.t = 0; this.seen.clear(); this.vy = 0; this.vx = this.face * 1150; this.a = null; sfx('super'); w.impact(.18, 10); }
@@ -50,7 +52,7 @@ export class Player {
       }
     }
     if (this.a && this.t > this.a.on && this.t < this.a.off) this.strike(w, this.a.dmg, this.a.reach, this.a.up, !!this.a.launch);
-    const max = this.chill > 0 ? 145 : this.umb ? 250 : 335;
+    const max = this.chill > 0 ? 145 : this.umb ? 250 : 335; if (this.net > 0 && this.on) this.vx *= Math.exp(-14 * dt);
     if (free) { const tgt = this.crouch ? 0 : ix * max * (this.a && this.on ? .28 : 1); this.vx += (tgt - this.vx) * (1 - Math.exp(-(this.on ? 16 : 8) * dt)); if (ix && !this.a) this.face = Math.sign(ix); }
     else if (this.st === 'dash') { if (Math.floor(this.t * 40) !== Math.floor((this.t - dt) * 40)) this.ghosts.push({ x: this.x, y: this.y, f: this.face, p: this.pose, t: .2 }); if (this.t > .22) { this.st = 'norm'; this.cd = .32; this.vx *= .45; } }
     else if (this.st === 'super') { this.strike(w, 8, 150, 210, true, 60); w.fx.shake = Math.max(w.fx.shake, 5); if (Math.random() < .6) w.fx.add({ k: 'line', x: this.x - this.face * 60, y: this.y - rnd(20, 170), vx: -this.face * 700, vy: 0, d: .25, r: 8, col: '#ff5555' }); if (this.t > .75 || (this.t > .3 && this.x <= w.left + 40) || (this.t > .3 && this.x >= w.right - 40)) { this.st = 'norm'; this.inv = .9; this.vx *= .2; this.vy = -260; } }
@@ -88,13 +90,13 @@ export class Player {
     else if (this.st === 'dead') { if (this.on) { c.translate(0, -38); c.scale(S * 1.05, S * 1.05); mid(c, 'a_ko'); c.translate(130, -190); for (let i = 0; i < 3; i++) { const a = this.t * 5 + i * 2.1; star(c, Math.cos(a) * 150, Math.sin(a) * 40, 34, 5, a, '#ffd83a', .45, 12); } } else { c.translate(0, -88); c.rotate(-this.t * 4); c.scale(S, S); mid(c, 'a_hurt'); } }
     else if (this.st === 'win') { const b = Math.abs(Math.sin(this.t * 7)); c.translate(0, -90 - b * 26); c.scale(S, S * (1 + b * .05)); mid(c, 'a_win'); }
     else { c.scale(S * (1 + this.sq), S * (1 - this.sq)); tinted(c, this.flash > 0 ? '#fff' : this.chill > 0 ? '#7fe0ff' : '#6ad43a', this.flash > 0 ? .8 : this.chill > 0 ? .5 : this.poison > 0 ? .3 + Math.sin(this.anim * 9) * .15 : 0, 640, q => drawRig(q, ALVARO, this.pose, Math.floor(this.anim * 12))); if (this.umbK > .12) { c.translate(this.pose.fh[0], this.pose.fh[1]); c.rotate(-.2); umbrella(c, this.umbK); } }
-    c.restore(); if (this.chill > 0) for (let i = 0; i < 5; i++) { const a = this.anim * 1.4 + i * 1.257; star(c, this.x + Math.cos(a) * 46, this.y - 82 + Math.sin(a * 1.7) * 62, 13, 6, a, '#aef0ff', .35, 4); } if (this.poison > 0) for (let i = 0; i < 4; i++) { const u = (this.anim * .9 + i / 4) % 1; c.fillStyle = '#7fe04a'; c.strokeStyle = INK; c.lineWidth = 3; c.beginPath(); c.arc(this.x - 30 + i * 20, this.y - 60 - u * 100, 8 * (1 - u) + 2, 0, 7); c.stroke(); c.fill(); }
+    c.restore(); if (this.net > 0) { c.save(); c.translate(this.x + Math.sin(this.anim * 30) * 2, this.y - 80); mesh(c, 74); c.restore(); } if (this.chill > 0) for (let i = 0; i < 5; i++) { const a = this.anim * 1.4 + i * 1.257; star(c, this.x + Math.cos(a) * 46, this.y - 82 + Math.sin(a * 1.7) * 62, 13, 6, a, '#aef0ff', .35, 4); } if (this.poison > 0) for (let i = 0; i < 4; i++) { const u = (this.anim * .9 + i / 4) % 1; c.fillStyle = '#7fe04a'; c.strokeStyle = INK; c.lineWidth = 3; c.beginPath(); c.arc(this.x - 30 + i * 20, this.y - 60 - u * 100, 8 * (1 - u) + 2, 0, 7); c.stroke(); c.fill(); }
   }
 }
 const st4 = (p: Player) => p.on || p.airA;
 export class Luchador implements Target {
-  w = 74; h = 160; hp: number; alive = true; st = 'enter'; t = 0; vx = 0; vy = 0; face = -1; on = false; pose = copy(LPOSES.idle); anim = rnd(0, 9); run = 0; next = ''; flash = 0; gone = false; rot = 0; sc: number; speed: number; cool = rnd(.3, 1); did = false; spot = rnd(80, 150); bnc = 0; side = pick([-1, 1]);
-  constructor(public x: number, public y: number, public kind: string, public asleep = false, public cop = false) { this.hp = kind === 'big' ? 8 : 4; this.sc = kind === 'big' ? .335 : rnd(.262, .285); this.speed = kind === 'fast' ? 250 : kind === 'big' ? 120 : 180; if (kind === 'big') { this.w = 96; this.h = 200; } }
+  w = 74; h = 160; hp: number; alive = true; st = 'enter'; t = 0; vx = 0; vy = 0; face = -1; on = false; pose = copy(LPOSES.idle); anim = rnd(0, 9); run = 0; next = ''; flash = 0; gone = false; rot = 0; sc: number; speed: number; cool = rnd(.3, 1); did = false; spot = rnd(80, 150); bnc = 0; side = pick([-1, 1]); netT = rnd(.6, 1.6);
+  constructor(public x: number, public y: number, public kind: string, public asleep = false, public cop = false, public hunt = false) { this.hp = kind === 'big' ? 8 : 4; this.sc = kind === 'big' ? .335 : rnd(.262, .285); this.speed = kind === 'fast' ? 250 : kind === 'big' ? 120 : 180; if (kind === 'big') { this.w = 96; this.h = 200; } }
   hit(d: number, dir: number, launch: boolean, w: World) {
     if (!this.alive) return false; this.hp -= d; this.flash = .12; this.asleep = false; this.face = -dir;
     if (this.hp <= 0) { this.alive = false; this.st = 'ko'; this.t = 0; this.vx = dir * rnd(420, 640); this.vy = launch ? -900 : -560; this.on = false; w.ko++; sfx('ko', .7); if (Math.random() < .13) w.items.push(new Item('heart', this.x, this.y - 100)); else for (let i = 0; i < 2; i++) w.items.push(new Item('pua', this.x + rnd(-20, 20), this.y - 100, rnd(-160, 160))); return true; }
@@ -114,10 +116,12 @@ export class Luchador implements Target {
         for (const e of near) if (Math.abs(e.x - this.x) < 62) want += (this.x < e.x || (this.x === e.x && this.side < 0) ? -70 : 70);
         const d = want - this.x; const v = Math.abs(d) > 14 ? Math.sign(d) * this.speed : 0; this.vx += (v - this.vx) * (1 - Math.exp(-10 * dt));
         if (Math.abs(this.vx) > 30) { this.run += this.vx * this.face * dt / 190; tg = runPose(LPOSES.idle, this.run, true, .95); r = 30; } else tg = breathe(LPOSES.guard, this.anim, 8, 7);
-        if (p.st !== 'dead' && p.ctl && this.cool <= 0 && busy < 2) { if (ad < 125 && Math.abs(p.y - this.y) < 110) { this.next = Math.random() < (this.kind === 'fast' ? .35 : .4) ? 'kick' : 'punch'; this.st = 'wind'; this.t = 0; } else if (p.y < this.y - 100 && ad < 300 && Math.random() < .02) { this.vy = -930; this.vx = dx * 1.5; this.on = false; this.st = 'leap'; this.t = 0; sfx('jump', .5, .7); } }
+        if (this.kind === 'net' && (this.netT -= dt) <= 0 && p.st !== 'dead' && p.ctl && p.net <= 0 && ad > 190 && ad < 620 && this.x > w.left && this.x < w.right && !w.shots.some(q => q.k === 'net') && !near.some(e => e.st === 'cast')) { this.st = 'cast'; this.t = 0; }
+        else if (p.st !== 'dead' && p.ctl && this.cool <= 0 && busy < 2) { if (ad < 125 && Math.abs(p.y - this.y) < 110) { this.next = Math.random() < (this.kind === 'fast' ? .35 : .4) ? 'kick' : 'punch'; this.st = 'wind'; this.t = 0; } else if (p.y < this.y - 100 && ad < 300 && Math.random() < .02) { this.vy = -930; this.vx = dx * 1.5; this.on = false; this.st = 'leap'; this.t = 0; sfx('jump', .5, .7); } }
       } else { tg = LPOSES.jump; }
     }
     else if (this.st === 'leap') { tg = LPOSES.jump; if (this.on && this.t > .1) { this.st = 'walk'; this.cool = rnd(.4, .9); } }
+    else if (this.st === 'cast') { tg = LPOSES.windup; r = 14; this.vx *= Math.exp(-12 * dt); if (this.t > .62) { w.shots.push(hook.net(this.x + this.face * 40, this.y - 150, p.x)); this.st = 'walk'; this.cool = rnd(1.2, 2); this.netT = rnd(3.5, 5.5); sfx('whoosh', 1, .7); } }
     else if (this.st === 'wind') { tg = LPOSES[this.next === 'kick' ? 'kickw' : 'windup']; r = 14; this.vx *= Math.exp(-12 * dt); if (this.t > (this.kind === 'fast' ? .4 : .52)) { this.st = 'act'; this.t = 0; this.did = false; this.vx = this.face * (this.kind === 'big' ? 330 : 270); sfx('whoosh', .7, .8); } }
     else if (this.st === 'act') { tg = LPOSES[this.next]; r = 55; this.vx *= Math.exp(-7 * dt); if (!this.did && this.t < .16) { const re = (this.kind === 'big' ? 150 : 124), f = (p.x - this.x) * this.face; if (f > -18 && f < re && p.y > this.y - this.h && p.y - (p.crouch ? 88 : 140) < this.y - (this.next === 'kick' ? 40 : 88)) if (p.hurt(w, this.face)) this.did = true; } if (this.t > .5) { this.st = 'walk'; this.cool = rnd(.7, 1.7); this.spot = rnd(80, 170); } }
     this.pose = ease(this.pose, tg, r, dt); this.phys(w, dt);
@@ -127,7 +131,7 @@ export class Luchador implements Target {
   draw(c: Ctx) {
     c.save(); c.translate(this.x, this.y); c.scale(this.face, 1); const s = this.sc;
     if (this.st === 'ko') { if (this.t > 1.2 && Math.floor(this.t * 18) % 2) c.globalAlpha = .35; const k = s * 1.62; if (this.on) { c.translate(0, -34); c.scale(k, k); this.ko(c); } else { c.translate(0, -70); c.rotate(this.rot * this.face); c.scale(k, k); this.ko(c); } }
-    else { c.scale(s, s); tinted(c, '#fff', this.flash > 0 ? .85 : 0, 640, q => drawRig(q, this.cop ? COP : LUCHA, this.pose, Math.floor(this.anim * 12))); if (this.st === 'wind') { c.scale(this.face, 1); const u = Math.min(1, this.t * 9); txt(c, '!', 0, -700, 190 * u, '#ff4a3a'); } if (this.asleep) { c.scale(this.face, 1); const u = this.anim % 1.6 / 1.6; c.globalAlpha = 1 - u; txt(c, 'z', 100 + u * 60, -640 - u * 130, 90, '#fff'); } }
+    else { c.scale(s, s); tinted(c, '#fff', this.flash > 0 ? .85 : 0, 640, q => drawRig(q, this.cop ? COP : this.hunt ? HUNT : LUCHA, this.pose, Math.floor(this.anim * 12))); if (this.st === 'wind' || this.st === 'cast') { c.scale(this.face, 1); const u = Math.min(1, this.t * 9); txt(c, '!', 0, -700, 190 * u, '#ff4a3a'); } if (this.asleep) { c.scale(this.face, 1); const u = this.anim % 1.6 / 1.6; c.globalAlpha = 1 - u; txt(c, 'z', 100 + u * 60, -640 - u * 130, 90, '#fff'); } }
     c.restore();
   }
 }

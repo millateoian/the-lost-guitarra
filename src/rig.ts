@@ -50,7 +50,7 @@ export function runPose(base: Pose, ph: number, lucha = false, amt = 1): Pose {
   if (lucha) { o.fh = [o.n[0] + 185 - s * 60, sh + 95 - s * 40]; o.fe = [o.n[0] + 150 - s * 30, sh + 30]; o.bh = [o.n[0] - 190 + s * 60, sh + 110 + s * 40]; o.be = [o.n[0] - 150 + s * 30, sh + 40]; }
   return o;
 }
-type Skin = { lucha: boolean; body: string; limb: string; arm: number; leg: number; tw: number; bw: number; cop?: boolean };
+type Skin = { lucha: boolean; body: string; limb: string; arm: number; leg: number; tw: number; bw: number; cop?: boolean; hat?: (c: Ctx) => void };
 export const ALVARO: Skin = { lucha: false, body: '#8a1ee6', limb: INK, arm: 34, leg: 40, tw: 50, bw: 55 };
 export const LUCHA: Skin = { lucha: true, body: '#878787', limb: '#878787', arm: 52, leg: 74, tw: 56, bw: 80 };
 export const COP: Skin = { ...LUCHA, body: '#0b0b84', cop: true };
@@ -94,7 +94,7 @@ export function drawRig(c: Ctx, S: Skin, P: Pose, frame = 0) {
   glove(P.bh, be, false);
   const head = () => { c.save(); c.translate(n[0], n[1]); c.rotate(P.h * Math.PI / 180 + J(7) * .004);
     if (S.cop) part(c, 'lp_head', 572, 868); else if (S.lucha) part(c, 'l_head', 572, 860); else if (P.hd === 'a_grin') part(c, P.hd, 1012, 850); else if (P.hd === 'a_punch') part(c, P.hd, 1632, 838); else if (P.hd === 'a_worry') part(c, P.hd, 1745, 822); else if (P.hd === 'a_angry') part(c, P.hd, 803, 776); else if (P.hd === 'a_mad') part(c, P.hd, 1210, 822); else part(c, 'a_head', 565, 874);
-    c.restore(); };
+    S.hat?.(c); c.restore(); };
   const over = P.fh[1] < n[1] - 20; if (!over) head();
   hose(c, sf, fe, P.fh, S.arm + OL, INK, 'butt', .3); hose(c, sf, fe, P.fh, S.arm, S.body, 'round'); if (S.cop) hose(c, sf, fe, P.fh, S.arm, '#878787', 'butt', .62);
   if (over) head(); glove(P.fh, fe, true);

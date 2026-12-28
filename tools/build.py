@@ -173,6 +173,13 @@ if not os.environ.get('SKIPBG'):
     json.dump(atlas,open('src/atlas.json','w'))
 if not os.environ.get('SKIPBG') or os.environ.get('ONLY')=='jail':  # levels 5 and 6: mine, court, prison
     JAIL()
+def JUNGLE():  # level 13
+    i=Image.open(G+'jungle.jpg').convert('RGB'); bgsave('jungle',i.crop((int(i.width*.012),int(i.height*.02),int(i.width*.988),int(i.height*.93))),860,82)
+    i=Image.open(G+'juground.jpg').convert('RGB'); bgsave('juground',i.crop((int(i.width*.02),int(i.height*.25),int(i.width*.98),int(i.height*.98))),240)
+    a=np.array(Image.open(G+'jupaint.jpg').convert('RGB')); K=np.median(a[:30,:300].reshape(-1,3),0); a[ndi.binary_dilation(a.min(2)>238,iterations=5)]=K; Image.fromarray(a).save('ju_tmp.png')
+    split('../../ju_tmp.png',['g_block','g_cage','g_box','g_plank'],.6,lambda o:(o[0].start>a.shape[0]*.5,o[1].start)); os.remove('ju_tmp.png')
+    split('gorila.jpg',['g_sad','g_happy','g_hit'],.55,lambda o:o[1].start)
+if not os.environ.get('SKIPBG') or os.environ.get('ONLY')=='jungle': JUNGLE()
 if not os.environ.get('SKIPBG') or os.environ.get('ONLY')=='bank': BANK()
 if os.environ.get('SKIPBG'):
     old=json.load(open('src/atlas.json')); old.update(atlas); json.dump(old,open('src/atlas.json','w'))
