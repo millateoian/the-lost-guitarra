@@ -120,7 +120,7 @@ function bankStep(dt: number) {
 }
 /** the trash monster: build the machine, wait, cut */
 function dumpStep(dt: number) {
-  if (dump!.update(w, dt, (s, m) => { bot.q = []; bot.st = 0; bot.tell(s, m); })) { done = .01; p.ctl = false; p.a = null; p.face = 1; save.lvl = 16; A.duck(.4); }
+  if (dump!.update(w, dt, (s, m) => { bot.q = []; bot.st = 0; bot.tell(s, m); })) { done = .01; p.ctl = false; p.a = null; p.face = 1; save.lvl = 16; A.duck(.4); bot.q = []; bot.say = ''; bot.st = 0; }
   if (done) { const d0 = done; done += dt; p.vx = 0; const on = (t: number) => done > t && d0 <= t; if (on(1.3)) { A.duck(1); p.st = 'win'; p.t = 0; A.sfx('win', 1.3, 1); showCard('¡LO CORTASTE!', 'Adiós, monstruo de basura', 2.6); } if (on(3)) bot.tell('¡La máquina funcionó! ¡Eres un genio, Álvaro!', 'r_happy'); if (done > 6 && !irisCb && irisDir === 0) ending(); }
 }
 /** the gorilla: open his cage, fight the last hunters together, and he is free */

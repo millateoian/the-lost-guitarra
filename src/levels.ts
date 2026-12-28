@@ -49,7 +49,7 @@ WALKS[13] = { name: '¡Salva al gorila!', bg: 'jungle', ground: 'juground', dust
     loose: [[1600, 1950, 'norm'], [2950, 3200, 'net'], [3250, 3500, 'fast']], heart: [4000, -335],
     tips: [[0, 'r_mad', '¡Hay cazadores en la jungla! ¡Buscan a un gorila!'], [760, 'r_mad', '¡Cuidado con las redes! ¡Si te atrapan, pega muchas veces!'], [3000, 'r_ok', '¡Oigo al gorila! ¡Está más adelante!'], [4600, 'r_mad', '¡Ahí está! ¡Rompe la jaula a golpes!']] };
 WALKS[15] = { name: 'El monstruo de basura', bg: 'dump', ground: 'duground', dust: 'rgba(255,240,225,.18)', icon: 'l_head', foes: '',
-    props: [['t_tyres', 330, .44], ['t_fridge', 1010, .62], ['t_tyres', 1390, .44], ['t_fridge', 2290, .62, true], ['t_tyres', 3010, .44], ['t_fridge', 3480, .62]],
+    props: [['t_tyres', 330, .53], ['t_fridge', 1010, .73], ['t_tyres', 1390, .53], ['t_fridge', 2290, .73, true], ['t_tyres', 3010, .53], ['t_fridge', 3480, .73]],
     ledges: [['t_plank', 440, -272, 330], ['t_plank', 1160, -272, 200], ['t_plank', 1490, -272, 300], ['t_plank', 2420, -272, 330], ['t_plank', 3100, -272, 300], ['t_plank', 3600, -272, 260]], brawls: [], loose: [], heart: [3250, -330],
     tips: [[0, 'r_mad', '¡Es enorme! ¡Si te toca, quedas eliminado!'], [230, 'r_ok', '¡Sube a las plataformas! Ahí arriba no te alcanza.'], [420, 'r_happy', 'Hay que armar una máquina: busca el engranaje, el motor y el cuchillo.']] };
 export const NAMES: Record<number, string> = { 2: 'EL PEJELAGARTO', 4: 'EL GUARDIÁN CONEJO', 8: 'EL ESPÍRITU DE LA ARENA', 10: 'EL GORDOTE RADIACTIVO', 12: 'EL REY LUCHADOR', 14: 'LOS TRES OJOS', 114: 'ÁLVARO MALO' };
