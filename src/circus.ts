@@ -21,7 +21,7 @@ export function jack(c: Ctx, s: number, ext: number, pose: string, lean = 0, rea
   c.save(); c.scale(s * (1 + sq), s * (1 - sq)); const B = ext > .08 ? 'y_box2' : 'y_box1', [bw, bh] = size(B), bs = .72, X = -95, box = (g: Ctx) => { g.save(); g.scale(bs, bs); g.drawImage(im(B), X / bs, -bh, bw, bh); g.restore(); };
   tinted(c, '#fff', white, 420, box);
   if (ext > .08) {
-    c.save(); c.beginPath(); c.moveTo(-600, -700); c.lineTo(900, -700); c.lineTo(900, -TOP - 35); c.lineTo(64, -TOP - 35); c.lineTo(20, -TOP + 3); c.lineTo(-600, -TOP + 3); c.closePath(); c.clip();
+    c.save(); c.beginPath(); c.moveTo(-600, -700); c.lineTo(900, -700); c.lineTo(900, 60); c.lineTo(110, 60); c.lineTo(110, -TOP - 35); c.lineTo(64, -TOP - 35); c.lineTo(20, -TOP + 3); c.lineTo(-600, -TOP + 3); c.closePath(); c.clip();
     const [w, h] = size(pose), k = .56, a = lean + (reach ? 1.74 * Math.min(1, reach * 3) : 0), L = (reach ? 60 + reach * 250 : 24 + ext * 18) * ext, x0 = -17, y0 = -TOP - 6, x1 = x0 + Math.sin(a) * L, y1 = y0 - Math.cos(a) * L; void w;
     const N = Math.max(5, Math.round(L / 14)); c.lineCap = c.lineJoin = 'round'; for (const [l, q] of [[17, INK], [8, '#c9ccd8']] as [number, string][]) { c.strokeStyle = q; c.lineWidth = l; c.beginPath(); c.moveTo(x0, y0 + 30); for (let i = 0; i <= N; i++) { const u = i / N, z = i % 2 ? 30 : -30; c.lineTo(x0 + (x1 - x0) * u + Math.cos(a) * z, y0 + (y1 - y0) * u + Math.sin(a) * z); } c.lineTo(x1, y1); c.stroke(); }
     c.translate(x1, y1 + (1 - ext) * h * k); c.rotate(a * (reach ? .9 : 1)); c.scale(k, k); tinted(c, '#fff', white, 420, g => { g.save(); g.translate(pose === 'y_throw' ? 0 : 0, -h / 2 + 6); mid(g, pose); g.restore(); }); if (hold) ball(c, -120, -h - 12, hold, 0, hold > 80); c.restore();
