@@ -4,6 +4,20 @@ Read `HISTORIA.md` too: everything Álvaro asked for, in order, and what is stil
 
 A 2D platformer in modern, full-colour Cuphead style, for browser (computer and tablet), made from Álvaro's own FlipaClip drawings (`art/capturas`). The owner and Álvaro write in Spanish; all game text is in Spanish.
 
+## Working rules (from the owner)
+- Always in the cloud: the owner has no PC. Do everything technical yourself and never ask them to run commands. Speak Spanish, short messages, no technical words.
+- Save every step in a GitHub branch: the cloud environment can be erased at any time.
+- Make the change, test it (Chrome of the environment, `CHROME_PATH`) and show screenshots. Once the owner approves, publish it yourself by bringing it to `main`, then check https://millateoian.github.io/the-lost-guitarra/. Never touch `main` before that.
+- Characters are Álvaro's drawings: never replace them with generated pictures.
+- The repo is public: no keys and no personal data in it.
+
+### Gemini (`tools/gen.py`)
+- You may use it when a new picture is needed. The key is set in the environment: a network secret for `generativelanguage.googleapis.com` (header `x-goog-api-key`, no prefix) or the variable `GEMINI_API_KEY`. Never show it, never save it in the repo, never ask for it in the chat.
+- The key is not the owner's: it belongs to the person who helped start the game, and that person's account pays. Limit: 10 USD a month, about 0.10 USD a picture, so do not repeat pictures needlessly.
+- If it fails, read the error and explain it in simple words. Limit, quota or balance: say that the key is that person's and its limit was reached, that the owner broke nothing, that the limit renews on the 1st of each month, and that if it is urgent or the balance ran out they must talk to that person. Any other error (key invalid, deleted or not set): say which one and to ask that person.
+- While Gemini does not work, go on with the rest: draw with code or use pictures the owner attaches.
+- A 401 "Expected OAuth 2 access token" on every call, even the model list, was seen when the network secret was saved under the header `Authorization` instead of `x-goog-api-key` (2026-12-28).
+
 ## Story and names
 Álvaro (purple, the player), a university student, promised his grandfather to keep his guitar for ever. Fabrizio (red, sunglasses, millionaire villain) stole it. Goal: fight through the enemies and get it back.
 - 82 (the white robot with a blue eye; Álvaro named it): Álvaro's friend, gives the hints. In the code it is `Robot`/`bot`.

@@ -61,6 +61,8 @@ JOBS = {
  'shed': ('img','16:9','2K', STYLE+"Inside of a very old abandoned wooden house seen straight-on from the side: crooked plank walls with holes and warm light coming through, cobwebs, a broken window with sunset light, old boxes and a broken chair far at the sides, a hanging lamp. Large empty centre. The bottom quarter is a flat empty floor of old cracked rotten wooden boards seen from the side."),
  'bags': ('img','4:3','1K', "One single big heap of about twelve full black and dark grey plastic garbage bags tied with knots, piled up like a small mountain, wider than tall, with a few bits of rubbish between them: a banana peel, a tin can, a fish bone, a crushed box. No fire, no smoke, no trash can. Hand-painted with clean bold black ink outlines and flat vivid colors, seen from the side. No text. "+KEYED),
  'shack': ('img','4:3','1K', "One single tiny very old abandoned wooden shack seen exactly from the front, crooked, made of old cracked brown planks, a crooked plank roof with a hole, a wide open dark empty doorway in the middle that reaches the ground, cobwebs, one small broken window. No people, no animals, no ground, no grass. Hand-painted with clean bold black ink outlines and flat vivid colors. No text. "+KEYED),
+ # first test picture made from the cloud, not used in the game
+ 'prueba_nube': ('img','16:9','1K', STYLE+"A small quiet beach at sunset seen straight-on from the side: palm trees, a wooden pier, turquoise sea, big painted clouds, an old red electric guitar leaning on a rock. The bottom quarter is flat empty sand."),
 }
 REF = {'bear': ['bear_v2.jpg']}  # jobs that redraw an existing picture
 def ask(model, parts, config):
